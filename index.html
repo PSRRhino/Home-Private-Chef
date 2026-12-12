@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f4ee">
+    <title>Home Private Chef · Meal planner</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>home <strong>private chef</strong></span></div>
+        <span class="topbar-note">A calmer way to plan the week</span>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">YOUR KITCHEN, SORTED</p>
+            <h1 id="page-title">What’s cooking<br><em>this week?</em></h1>
+            <p class="hero-copy">Plan meals around your real life. Save ingredients as you go, so your next shopping list has everything it needs.</p>
+            <div class="hero-actions">
+              <button id="add-meal" class="button button-primary" type="button">+ Add a meal</button>
+              <button id="load-sample" class="button button-quiet" type="button">Try a sample week</button>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="plate"><div class="plate-inner"><span class="leaf leaf-one">◕</span><span class="leaf leaf-two">◕</span><span class="leaf leaf-three">◕</span><span class="dot dot-one"></span><span class="dot dot-two"></span><span class="dot dot-three"></span></div></div><span class="art-caption">Good food begins with a plan.</span></div>
+        </section>
+
+        <section class="planner" aria-labelledby="planner-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">01 / THE PLAN</p><h2 id="planner-title">Your week at a glance</h2></div>
+            <div class="week-controls"><button id="previous-week" type="button" aria-label="Previous week">←</button><span id="week-label"></span><button id="next-week" type="button" aria-label="Next week">→</button></div>
+          </div>
+          <div id="week-grid" class="week-grid" aria-live="polite"></div>
+          <p id="status" class="status" role="status"></p>
+        </section>
+
+        <section class="next-step"><div class="next-step-icon" aria-hidden="true">↗</div><div><p class="eyebrow">COMING IN THE NEXT FEATURE</p><h2>One list for the whole shop.</h2><p>Your saved ingredients are ready for a combined grocery list in the next branch.</p></div></section>
+      </main>
+      <footer>Made for everyday meals, one week at a time.</footer>
+    </div>
+
+    <dialog id="meal-dialog" aria-labelledby="dialog-title">
+      <form id="meal-form" novalidate>
+        <div class="dialog-header"><div><p class="eyebrow">A LITTLE KITCHEN PLANNING</p><h2 id="dialog-title">Add a meal</h2></div><button id="close-dialog" class="icon-button" type="button" aria-label="Close">×</button></div>
+        <div class="form-grid"><label>Day<select id="meal-date" name="date" required></select></label><label>Meal<select name="slot" required><option>Breakfast</option><option>Lunch</option><option selected>Dinner</option></select></label></div>
+        <label>What are you making?<input name="title" type="text" maxlength="80" placeholder="e.g. Roast vegetable bowls" required></label>
+        <label>Servings<input name="servings" type="number" min="1" max="30" value="2" required></label>
+        <div class="ingredient-heading"><div><span>Ingredients</span><small>Add quantities for your future grocery list.</small></div><button id="add-ingredient" class="text-button" type="button">+ Ingredient</button></div>
+        <div id="ingredient-rows" class="ingredient-rows"></div>
+        <p id="form-error" class="form-error" role="alert"></p>
+        <div class="dialog-actions"><button id="cancel-dialog" class="button button-quiet" type="button">Cancel</button><button class="button button-primary" type="submit">Save meal</button></div>
+      </form>
+    </dialog>
+    <template id="ingredient-template"><div class="ingredient-row"><input class="ingredient-quantity" type="number" min="0.01" step="any" placeholder="Qty" aria-label="Quantity"><select class="ingredient-unit" aria-label="Unit"><option value="">unit</option><option>g</option><option>kg</option><option>ml</option><option>l</option><option>pieces</option><option>tbsp</option><option>tsp</option></select><input class="ingredient-name" type="text" maxlength="80" placeholder="Ingredient" aria-label="Ingredient"><button class="remove-ingredient icon-button" type="button" aria-label="Remove ingredient">×</button></div></template>
+  </body>
+</html>
