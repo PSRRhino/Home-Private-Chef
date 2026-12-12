@@ -1,7 +1,8 @@
 const STORAGE_KEY = 'home-private-chef.meals.v1';
+const SHOPPING_KEY = 'home-private-chef.shopping.v1';
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const today = new Date();
-const state = { weekStart: startOfWeek(today), meals: loadMeals() };
+const state = { weekStart: startOfWeek(today), meals: loadMeals(), checked: loadChecked() };
 
 const grid = document.querySelector('#week-grid');
 const weekLabel = document.querySelector('#week-label');
@@ -11,6 +12,10 @@ const form = document.querySelector('#meal-form');
 const dateSelect = document.querySelector('#meal-date');
 const ingredientRows = document.querySelector('#ingredient-rows');
 const formError = document.querySelector('#form-error');
+const shoppingItems = document.querySelector('#shopping-items');
+const shoppingCount = document.querySelector('#shopping-count');
+const shoppingProgress = document.querySelector('#shopping-progress');
+const missingIngredients = document.querySelector('#missing-ingredients');
 
 function localDate(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -45,6 +50,24 @@ function saveMeals(meals) {
   }
 }
 
+function loadChecked() {
+  try {
+    const data = JSON.parse(localStorage.getItem(SHOPPING_KEY) || '{}');
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveChecked() {
+  try {
+    localStorage.setItem(SHOPPING_KEY, JSON.stringify(state.checked));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function showStatus(message) {
   status.textContent = message;
 }
@@ -55,6 +78,7 @@ function formatWeek() {
   const startText = state.weekStart.toLocaleDateString(undefined, options);
   const endText = end.toLocaleDateString(undefined, { ...options, year: 'numeric' });
   weekLabel.textContent = `${startText} – ${endText}`;
+  document.querySelector('#shopping-week').textContent = `Ingredients for ${weekLabel.textContent}, combined into one list.`;
 }
 
 function makeElement(tag, className, value) {
@@ -100,6 +124,66 @@ function render() {
     day.append(heading, list, add);
     grid.append(day);
   });
+  renderShopping();
+}
+
+function weeklyMeals() {
+  const start = localDate(state.weekStart);
+  const end = localDate(addDays(state.weekStart, 6));
+  return state.meals.filter(meal => meal.date >= start && meal.date <= end);
+}
+
+function groceryItems(meals) {
+  const combined = new Map();
+  for (const meal of meals) {
+    for (const ingredient of meal.ingredients) {
+      const name = String(ingredient.name || '').trim().toLowerCase();
+      const unit = String(ingredient.unit || '').trim();
+      const quantity = Number(ingredient.quantity);
+      if (!name || !Number.isFinite(quantity) || quantity <= 0) continue;
+      const key = JSON.stringify([name, unit]);
+      const existing = combined.get(key);
+      if (existing) existing.quantity += quantity;
+      else combined.set(key, { name, unit, quantity });
+    }
+  }
+  return [...combined.values()].sort((a, b) => a.name.localeCompare(b.name) || a.unit.localeCompare(b.unit));
+}
+
+function formatQuantity(quantity) {
+  return Number(quantity.toFixed(2)).toLocaleString(undefined, { maximumFractionDigits: 2 });
+}
+
+function renderShopping() {
+  const meals = weeklyMeals();
+  const items = groceryItems(meals);
+  const weekKey = localDate(state.weekStart);
+  const checked = Array.isArray(state.checked[weekKey]) ? state.checked[weekKey] : [];
+  shoppingItems.replaceChildren();
+  shoppingCount.textContent = `${items.length} item${items.length === 1 ? '' : 's'}`;
+  shoppingProgress.textContent = `${items.filter(item => checked.includes(JSON.stringify([item.name, item.unit, item.quantity]))).length} picked up`;
+  if (!items.length) shoppingItems.append(makeElement('p', 'shopping-empty', 'Add ingredients to this week’s meals to make your list.'));
+  for (const item of items) {
+    const key = JSON.stringify([item.name, item.unit, item.quantity]);
+    const label = makeElement('label', 'shopping-item');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = checked.includes(key);
+    checkbox.addEventListener('change', () => {
+      const previous = Array.isArray(state.checked[weekKey]) ? [...state.checked[weekKey]] : [];
+      state.checked[weekKey] = checkbox.checked ? [...new Set([...previous, key])] : previous.filter(value => value !== key);
+      if (!saveChecked()) {
+        state.checked[weekKey] = previous;
+        checkbox.checked = !checkbox.checked;
+        showStatus('This browser could not save your shopping progress.');
+      }
+      renderShopping();
+    });
+    label.append(checkbox, makeElement('span', 'shopping-name', item.name), makeElement('span', 'shopping-amount', `${formatQuantity(item.quantity)}${item.unit ? ` ${item.unit}` : ''}`));
+    shoppingItems.append(label);
+  }
+  const missing = meals.filter(meal => meal.ingredients.length === 0);
+  missingIngredients.textContent = missing.length ? `${missing.length} planned meal${missing.length === 1 ? '' : 's'} ${missing.length === 1 ? 'has' : 'have'} no ingredients yet: ${missing.map(meal => meal.title).join(', ')}.` : '';
 }
 
 function addIngredientRow() {
@@ -187,5 +271,6 @@ document.querySelector('#load-sample').addEventListener('click', () => {
   if (saveMeals([...state.meals, ...sample])) { render(); showStatus('Sample meals added. They are saved in this browser.'); }
   else showStatus('This browser could not save your plan. Check its storage settings.');
 });
+document.querySelector('#print-list').addEventListener('click', () => window.print());
 
 render();

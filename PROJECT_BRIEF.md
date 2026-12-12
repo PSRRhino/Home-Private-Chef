@@ -16,4 +16,6 @@
 
 **Data and permissions:** Household meal information is entered by the user and stored only in their browser. The sample plan is synthetic. External services and AI model calls are outside this first feature.
 
-**Next feature:** Generate and check off a grocery list by combining ingredients from the selected week. Keep separate units separate and show meals that lack ingredients.
+**Second slice:** On `feature/grocery-list`, generate and check off a grocery list by combining ingredients from the selected week. Keep separate units separate and show meals that lack ingredients.
+
+**Next feature:** Add a practical meal prep flow for the selected week.

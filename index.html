@@ -38,7 +38,11 @@
           <p id="status" class="status" role="status"></p>
         </section>
 
-        <section class="next-step"><div class="next-step-icon" aria-hidden="true">↗</div><div><p class="eyebrow">COMING IN THE NEXT FEATURE</p><h2>One list for the whole shop.</h2><p>Your saved ingredients are ready for a combined grocery list in the next branch.</p></div></section>
+        <section class="shopping" aria-labelledby="shopping-title">
+          <div class="section-heading"><div><p class="eyebrow">02 / THE SHOP</p><h2 id="shopping-title">Your grocery list</h2><p id="shopping-week" class="section-copy"></p></div><button id="print-list" class="button button-quiet" type="button">Print list ↗</button></div>
+          <div class="shopping-panel"><div class="shopping-summary"><span id="shopping-count">0 items</span><span id="shopping-progress">0 picked up</span></div><div id="shopping-items" class="shopping-items" aria-live="polite"></div><p id="missing-ingredients" class="missing-ingredients"></p></div>
+        </section>
+        <section class="next-step"><div class="next-step-icon" aria-hidden="true">↗</div><div><p class="eyebrow">COMING IN THE NEXT FEATURE</p><h2>Prep ahead with less effort.</h2><p>Turn the weekly plan into a practical prep session.</p></div></section>
       </main>
       <footer>Made for everyday meals, one week at a time.</footer>
     </div>
