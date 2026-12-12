@@ -25,3 +25,10 @@
 - **Reusable pattern:** Store the weekly task and completion state together, while referring to a meal by its ID when relevant.
 - **Check:** JavaScript syntax compiled in a Node VM; all referenced HTML IDs exist; malformed saved prep tasks were filtered in a fixture. Browser interaction remains unverified.
 - **Next experiment:** Ask the user whether recipe suggestions, repeatable meals, or AI-assisted planning would save them the most time.
+
+## 2026-12-13 — Pantry-based meal ideas
+
+- **Capability:** Text pantry items can be saved separately from the shopping list and matched to a small set of meal ideas.
+- **Decision:** Rank by key ingredient coverage and show missing items. The user chose an online AI service with their own API key for later voice, document, and photo recognition.
+- **Limit:** Pantry quantities are not known, so a complete ingredient-name match does not prove there is enough food to cook the meal.
+- **Next experiment:** Bring recognized items from voice, documents, and photos into the same pantry review flow.

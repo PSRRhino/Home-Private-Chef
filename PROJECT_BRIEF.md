@@ -20,4 +20,6 @@
 
 **Third slice:** On `feature/prep-checklist`, let the user write, associate, and check off prep tasks for the selected week.
 
-**Possible later feature:** Suggest recipes or prep jobs with AI, with clear source information and user review before saving anything.
+**Fourth slice:** On `feature/pantry-suggestions`, accept text inventory and rank transparent meal ideas by matching ingredient names. Show missing key ingredients; never imply known quantities.
+
+**User choice for later input features:** Use an online AI service with their own API key for voice, document, and photo recognition. Keep the key server-side; never commit or store it in browser storage. No paid calls during development without separate authorization.
