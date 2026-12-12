@@ -18,4 +18,6 @@
 
 **Second slice:** On `feature/grocery-list`, generate and check off a grocery list by combining ingredients from the selected week. Keep separate units separate and show meals that lack ingredients.
 
-**Next feature:** Add a practical meal prep flow for the selected week.
+**Third slice:** On `feature/prep-checklist`, let the user write, associate, and check off prep tasks for the selected week.
+
+**Possible later feature:** Suggest recipes or prep jobs with AI, with clear source information and user review before saving anything.

@@ -1,8 +1,9 @@
 const STORAGE_KEY = 'home-private-chef.meals.v1';
 const SHOPPING_KEY = 'home-private-chef.shopping.v1';
+const PREP_KEY = 'home-private-chef.prep.v1';
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const today = new Date();
-const state = { weekStart: startOfWeek(today), meals: loadMeals(), checked: loadChecked() };
+const state = { weekStart: startOfWeek(today), meals: loadMeals(), checked: loadChecked(), prepTasks: loadPrepTasks() };
 
 const grid = document.querySelector('#week-grid');
 const weekLabel = document.querySelector('#week-label');
@@ -16,6 +17,12 @@ const shoppingItems = document.querySelector('#shopping-items');
 const shoppingCount = document.querySelector('#shopping-count');
 const shoppingProgress = document.querySelector('#shopping-progress');
 const missingIngredients = document.querySelector('#missing-ingredients');
+const prepForm = document.querySelector('#prep-form');
+const prepMeal = document.querySelector('#prep-meal');
+const prepItems = document.querySelector('#prep-items');
+const prepCount = document.querySelector('#prep-count');
+const prepProgress = document.querySelector('#prep-progress');
+const prepError = document.querySelector('#prep-error');
 
 function localDate(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -62,6 +69,25 @@ function loadChecked() {
 function saveChecked() {
   try {
     localStorage.setItem(SHOPPING_KEY, JSON.stringify(state.checked));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function loadPrepTasks() {
+  try {
+    const data = JSON.parse(localStorage.getItem(PREP_KEY) || '[]');
+    return Array.isArray(data) ? data.filter(task => task && typeof task.id === 'string' && typeof task.week === 'string' && typeof task.title === 'string' && typeof task.done === 'boolean') : [];
+  } catch {
+    return [];
+  }
+}
+
+function savePrepTasks(tasks) {
+  try {
+    localStorage.setItem(PREP_KEY, JSON.stringify(tasks));
+    state.prepTasks = tasks;
     return true;
   } catch {
     return false;
@@ -125,6 +151,7 @@ function render() {
     grid.append(day);
   });
   renderShopping();
+  renderPrep();
 }
 
 function weeklyMeals() {
@@ -137,6 +164,7 @@ function groceryItems(meals) {
   const combined = new Map();
   for (const meal of meals) {
     for (const ingredient of meal.ingredients) {
+      if (!ingredient || typeof ingredient !== 'object') continue;
       const name = String(ingredient.name || '').trim().toLowerCase();
       const unit = String(ingredient.unit || '').trim();
       const quantity = Number(ingredient.quantity);
@@ -184,6 +212,43 @@ function renderShopping() {
   }
   const missing = meals.filter(meal => meal.ingredients.length === 0);
   missingIngredients.textContent = missing.length ? `${missing.length} planned meal${missing.length === 1 ? '' : 's'} ${missing.length === 1 ? 'has' : 'have'} no ingredients yet: ${missing.map(meal => meal.title).join(', ')}.` : '';
+}
+
+function renderPrep() {
+  const weekKey = localDate(state.weekStart);
+  const meals = weeklyMeals();
+  const tasks = state.prepTasks.filter(task => task.week === weekKey);
+  prepMeal.replaceChildren(new Option('General prep', ''));
+  meals.forEach(meal => prepMeal.add(new Option(`${meal.title} (${meal.date})`, meal.id)));
+  prepItems.replaceChildren();
+  prepCount.textContent = `${tasks.length} task${tasks.length === 1 ? '' : 's'}`;
+  prepProgress.textContent = `${tasks.filter(task => task.done).length} done`;
+  if (!tasks.length) prepItems.append(makeElement('p', 'prep-empty', 'No prep tasks yet. Add a job you can do before cooking.'));
+  tasks.forEach(task => {
+    const row = makeElement('div', 'prep-item');
+    const label = makeElement('label', 'prep-check');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = task.done;
+    checkbox.addEventListener('change', () => {
+      const updated = state.prepTasks.map(item => item.id === task.id ? { ...item, done: checkbox.checked } : item);
+      if (savePrepTasks(updated)) renderPrep();
+      else { checkbox.checked = task.done; showStatus('This browser could not save your prep progress.'); }
+    });
+    const text = makeElement('span', 'prep-text', task.title);
+    const meal = meals.find(item => item.id === task.mealId);
+    if (meal) text.append(makeElement('small', 'prep-related', `For ${meal.title}`));
+    label.append(checkbox, text);
+    const remove = makeElement('button', 'prep-remove', 'Remove');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', `Remove prep task ${task.title}`);
+    remove.addEventListener('click', () => {
+      if (savePrepTasks(state.prepTasks.filter(item => item.id !== task.id))) renderPrep();
+      else showStatus('This browser could not remove that prep task.');
+    });
+    row.append(label, remove);
+    prepItems.append(row);
+  });
 }
 
 function addIngredientRow() {
@@ -272,5 +337,17 @@ document.querySelector('#load-sample').addEventListener('click', () => {
   else showStatus('This browser could not save your plan. Check its storage settings.');
 });
 document.querySelector('#print-list').addEventListener('click', () => window.print());
+prepForm.addEventListener('submit', event => {
+  event.preventDefault();
+  prepError.textContent = '';
+  const title = prepForm.elements.title.value.trim();
+  if (!title) { prepError.textContent = 'Write a prep task before adding it.'; return; }
+  const task = { id: crypto.randomUUID(), week: localDate(state.weekStart), title, mealId: prepMeal.value || null, done: false };
+  if (savePrepTasks([...state.prepTasks, task])) {
+    prepForm.reset();
+    renderPrep();
+    showStatus(`${title} added to your prep list.`);
+  } else prepError.textContent = 'This browser could not save your prep task.';
+});
 
 render();

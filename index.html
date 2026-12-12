@@ -42,7 +42,10 @@
           <div class="section-heading"><div><p class="eyebrow">02 / THE SHOP</p><h2 id="shopping-title">Your grocery list</h2><p id="shopping-week" class="section-copy"></p></div><button id="print-list" class="button button-quiet" type="button">Print list ↗</button></div>
           <div class="shopping-panel"><div class="shopping-summary"><span id="shopping-count">0 items</span><span id="shopping-progress">0 picked up</span></div><div id="shopping-items" class="shopping-items" aria-live="polite"></div><p id="missing-ingredients" class="missing-ingredients"></p></div>
         </section>
-        <section class="next-step"><div class="next-step-icon" aria-hidden="true">↗</div><div><p class="eyebrow">COMING IN THE NEXT FEATURE</p><h2>Prep ahead with less effort.</h2><p>Turn the weekly plan into a practical prep session.</p></div></section>
+        <section class="prep" aria-labelledby="prep-title">
+          <div class="section-heading"><div><p class="eyebrow">03 / THE PREP</p><h2 id="prep-title">Get ahead of the week</h2><p class="section-copy">Write the jobs you can do ahead of time, then tick them off.</p></div></div>
+          <div class="prep-panel"><form id="prep-form"><label class="visually-hidden" for="prep-title-input">Prep task</label><input id="prep-title-input" name="title" type="text" maxlength="120" placeholder="e.g. Chop vegetables for tomorrow" required><label class="visually-hidden" for="prep-meal">Related meal</label><select id="prep-meal" name="meal"><option value="">General prep</option></select><button class="button button-primary" type="submit">+ Add task</button></form><p id="prep-error" class="form-error" role="alert"></p><div class="prep-summary"><span id="prep-count">0 tasks</span><span id="prep-progress">0 done</span></div><div id="prep-items" class="prep-items" aria-live="polite"></div></div>
+        </section>
       </main>
       <footer>Made for everyday meals, one week at a time.</footer>
     </div>

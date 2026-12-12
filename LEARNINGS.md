@@ -17,3 +17,11 @@
 - **Edge case:** Meals with no ingredients are called out beneath the list; invalid or zero quantities are excluded from aggregation.
 - **Check:** JavaScript syntax compiled in a Node VM. A fixture with `100 g` and `50 g` spinach produced `150 g`, while `2 pieces` stayed separate. Browser interaction and print layout remain unverified.
 - **Next experiment:** Let the user plan one prep session from their selected meals.
+
+## 2026-12-13 — Prep checklist feature
+
+- **Capability:** A weekly prep task can be linked to a planned meal and marked done.
+- **Decision:** Keep prep steps user-written. Meal titles and ingredient quantities do not provide enough detail to generate reliable cooking instructions.
+- **Reusable pattern:** Store the weekly task and completion state together, while referring to a meal by its ID when relevant.
+- **Check:** JavaScript syntax compiled in a Node VM; all referenced HTML IDs exist; malformed saved prep tasks were filtered in a fixture. Browser interaction remains unverified.
+- **Next experiment:** Ask the user whether recipe suggestions, repeatable meals, or AI-assisted planning would save them the most time.
