@@ -60,3 +60,9 @@
 - **Decision:** AI ideas remain a separate, optional action. The built-in suggestions continue to work without an API key or paid call.
 - **Check:** The mock endpoint returned a meal with `carrot` and `rice` marked on hand and `yogurt` missing; an empty pantry received HTTP 400. A real OpenAI request and browser interaction were not run.
 - **Next experiment:** Use real household input after the user configures their own key and confirms API use, then review recognition mistakes and suggestion usefulness.
+
+## 2026-12-13 — Shopping bill upload diagnosis
+
+- **Root cause observed:** The user opened `index.html` directly and had no API key configured. In that mode the existing app disabled **Read photo**, even though its JPG file picker remained usable.
+- **Change:** The app now disables the file picker too and explains the local server and key setup. A `/api/status` endpoint distinguishes real, mock, and missing-key modes. The image prompt now handles printed shopping bill lines as well as visible groceries.
+- **Check:** The browser setup function disabled bill upload and showed the expected message in simulated file and missing-key modes. The local service accepted a JPG in mock mode, reported `mock` and `key-missing` correctly, and returned HTTP 503 for a real-mode JPG request without a key. Real bill recognition remains unverified until a key and an authorized bill are available.

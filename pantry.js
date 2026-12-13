@@ -20,6 +20,10 @@ const ideaCount = document.querySelector('#idea-count');
 const askChef = document.querySelector('#ask-chef');
 const aiStatus = document.querySelector('#ai-status');
 const aiIdeas = document.querySelector('#ai-ideas');
+const setupNote = document.querySelector('#ai-setup-note');
+const setupMessage = document.querySelector('#ai-setup-message');
+const setupHelp = document.querySelector('#ai-setup-help');
+let aiMode = 'checking';
 let pantry = loadPantry();
 
 function normalizePantryItem(value) {
@@ -68,8 +72,8 @@ function rankedIdeas(ingredients) {
 
 function renderPantry() {
   aiIdeas.replaceChildren();
-  aiStatus.textContent = location.protocol === 'http:' ? '' : 'Run the local server to request more AI meal ideas.';
-  askChef.disabled = !pantry.length || location.protocol !== 'http:';
+  aiStatus.textContent = '';
+  askChef.disabled = !pantry.length || !['ready', 'mock'].includes(aiMode);
   pantryItems.replaceChildren();
   if (!pantry.length) pantryItems.append(pantryElement('p', 'pantry-empty', 'Your pantry is empty. Add a few ingredients to get ideas.'));
   pantry.forEach(item => {
@@ -135,7 +139,7 @@ askChef.addEventListener('click', async () => {
   } catch (error) {
     aiStatus.textContent = error.message || 'Could not suggest meals.';
   } finally {
-    askChef.disabled = false;
+    askChef.disabled = !pantry.length || !['ready', 'mock'].includes(aiMode);
   }
 });
 
@@ -172,11 +176,6 @@ async function sendRecording(blob) {
   }
 }
 
-if (location.protocol !== 'http:' || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-  voiceButton.disabled = true;
-  voiceStatus.textContent = 'Run the local server in a browser with microphone support to use voice input.';
-}
-
 voiceButton.addEventListener('click', async () => {
   if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
   try {
@@ -207,11 +206,6 @@ const documentInput = document.querySelector('#pantry-document');
 const documentButton = document.querySelector('#analyze-document');
 const documentStatus = document.querySelector('#document-status');
 
-if (location.protocol !== 'http:') {
-  documentButton.disabled = true;
-  documentStatus.textContent = 'Run the local server to read a document.';
-}
-
 documentButton.addEventListener('click', async () => {
   const file = documentInput.files?.[0];
   if (!file) { documentStatus.textContent = 'Choose a grocery document first.'; return; }
@@ -238,11 +232,6 @@ const photoInput = document.querySelector('#pantry-photo');
 const photoButton = document.querySelector('#analyze-photo');
 const photoStatus = document.querySelector('#photo-status');
 
-if (location.protocol !== 'http:') {
-  photoButton.disabled = true;
-  photoStatus.textContent = 'Run the local server to read a photo.';
-}
-
 photoButton.addEventListener('click', async () => {
   const file = photoInput.files?.[0];
   if (!file) { photoStatus.textContent = 'Choose a grocery photo first.'; return; }
@@ -255,7 +244,7 @@ photoButton.addEventListener('click', async () => {
     const response = await fetch('/api/extract-image', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mimeType: file.type, data: dataUrl.split(',')[1] }) });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Could not read the photo.');
-    if (!result.items?.length) { photoStatus.textContent = 'No clear groceries were found. Try a brighter photo or type the items.'; return; }
+    if (!result.items?.length) { photoStatus.textContent = 'No clear groceries were found. For a bill, try a straight, well-lit photo with readable product lines, or type the items.'; return; }
     pantryInput.value = [pantryInput.value.trim(), result.items.join(', ')].filter(Boolean).join(', ');
     pantryInput.focus();
     photoStatus.textContent = `${result.source === 'mock' ? 'Demo items' : 'Recognized items'} added to the text box. Review and select Add groceries.`;
@@ -265,3 +254,36 @@ photoButton.addEventListener('click', async () => {
     photoButton.disabled = false;
   }
 });
+
+async function checkAiAvailability() {
+  let mode = 'file';
+  if (location.protocol === 'http:') {
+    try {
+      const response = await fetch('/api/status', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Status unavailable.');
+      mode = (await response.json()).mode;
+    } catch { mode = 'unavailable'; }
+  }
+  aiMode = mode;
+  const canUseAi = mode === 'ready' || mode === 'mock';
+  const canUseVoice = canUseAi && Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+  voiceButton.disabled = !canUseVoice;
+  documentInput.disabled = !canUseAi;
+  documentButton.disabled = !canUseAi;
+  photoInput.disabled = !canUseAi;
+  photoButton.disabled = !canUseAi;
+  askChef.disabled = !canUseAi || !pantry.length;
+  setupNote.hidden = mode === 'ready';
+  setupHelp.hidden = mode === 'mock';
+  if (mode === 'file') setupMessage.textContent = 'You opened index.html directly. Bill reading needs the local server and an API key.';
+  else if (mode === 'key-missing') setupMessage.textContent = 'The local server is running, but no OpenAI API key is configured.';
+  else if (mode === 'mock') setupMessage.textContent = 'Demo mode is on. Recognized items are synthetic and will not come from your bill.';
+  else if (mode === 'unavailable') setupMessage.textContent = 'The local server did not report its AI status. Restart it from this project folder.';
+  if (!canUseVoice) voiceStatus.textContent = canUseAi ? 'Microphone support is unavailable in this browser.' : 'Voice input is available after AI setup.';
+  if (!canUseAi) {
+    documentStatus.textContent = 'Document reading is available after AI setup.';
+    photoStatus.textContent = 'Bill photo reading is available after AI setup.';
+  }
+}
+
+checkAiAvailability();

@@ -35,6 +35,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .art-caption{position:absolute;bottom:20px;font-family:'DM Serif Display',Georgia,serif;font-style:italic;color:#60725e}
 .pantry{padding:10px 0 62px}
 .pantry-panel{background:#e9ecdf;border-radius:12px;padding:24px 28px}
+.setup-note{background:#fff8e9;border:1px solid #e6c997;border-radius:8px;padding:16px;margin-bottom:20px;color:#684c2f;font-size:12px;line-height:1.55}
+.setup-note[hidden],.setup-note [hidden]{display:none}
+.setup-note strong{display:block;font-size:13px}
+.setup-note p{margin:8px 0}
+.setup-note code{font-family:Consolas,monospace;font-size:11px;overflow-wrap:anywhere}
+.setup-note a{color:#355f43}
 .pantry-panel form label{display:block;margin:0 0 9px;font-size:13px;font-weight:700}
 .pantry-entry{display:flex;align-items:start;gap:12px}
 .pantry-entry textarea{flex:1;min-width:0;resize:vertical;min-height:62px;border:1px solid #d5ddcf;border-radius:7px;padding:12px;background:#fff;color:#23372b;font:inherit;font-size:13px}
@@ -46,6 +52,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .pantry-file-tool{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:11px 0}
 .pantry-file-tool label{margin:0!important}
 .pantry-file-tool input{width:auto;max-width:230px;padding:0;border:0;background:transparent;font-size:11px}
+.pantry-file-tool input:disabled{opacity:.5}
 .pantry-file-tool .button{padding:7px 10px}
 .pantry-file-tool span{font-size:11px;color:#71816d}
 .pantry-file-tool button:disabled{opacity:.5;cursor:not-allowed}
