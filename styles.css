@@ -61,6 +61,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .pantry-items{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 25px;min-height:28px}
 .pantry-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #d5ddcf;border-radius:999px;padding:6px 8px 6px 12px;font-size:12px;text-transform:capitalize}
 .pantry-chip button{border:0;background:#edf2e8;border-radius:50%;height:18px;width:18px;line-height:1;color:#58745d}
+.pantry-quantity-entry{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:10px 0}
+.pantry-quantity-entry label{min-width:120px}
+.pantry-quantity-entry input,.pantry-quantity-entry select,.pantry-edit input,.pantry-edit select{display:block;width:100%;border:1px solid #d5ddcf;border-radius:6px;padding:7px;background:#fff;color:#23372b;font:inherit;font-size:12px}
+.pantry-quantity-entry span{font-size:11px;color:#71816d;max-width:320px}
+.pantry-chip{flex-wrap:wrap;border-radius:12px}
+.pantry-amount{color:#60725e;text-transform:none}
+.pantry-chip .pantry-edit-button,.pantry-edit button{width:auto;height:auto;padding:5px 8px;border-radius:5px;cursor:pointer}
+.pantry-edit{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.pantry-edit[hidden]{display:none}
+.pantry-edit input{width:90px}
+.pantry-edit select{width:80px}
 .pantry-empty{color:#71816d;font-size:13px;margin:4px 0}
 .ideas-heading{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #d5ddcf;padding-top:22px;margin-bottom:14px}
 .ideas-heading h3{font-family:'DM Serif Display',Georgia,serif;font-size:25px;font-weight:400;margin:0}

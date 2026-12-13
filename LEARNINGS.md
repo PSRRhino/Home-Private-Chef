@@ -79,3 +79,10 @@
 - **Decision:** Use Tesseract.js with German language data, loaded when needed. The photo stays in the browser; OCR assets require an internet connection on first use.
 - **Limit:** The food matcher is conservative and may omit unfamiliar items or misread blurred lines. The user must review before saving.
 - **Checks:** A receipt-style parser fixture recognized 29 foods, including abbreviated German items, and excluded non-food product lines. JavaScript syntax checks passed. The CDN script URL returned HTTP 200. A browser run against the uploaded JPG was blocked by automatic approval review, so actual OCR accuracy and the click-through remain unverified.
+
+## 2026-12-13 — Quantity pantry
+
+- **Capability:** Save and edit available amounts with g, kg, ml, l, or pieces; migrate earlier name-only pantry entries to unknown amount without deleting the old data.
+- **Decision:** Preserve multi-name text input for existing import flows. A quantity applies only when one grocery is entered; lists can be edited item by item. Zero means no available stock and does not feed current meal idea matching.
+- **Next experiment:** Add export/import backup on its own branch, then store meal preferences and connect online recipes.
+- **Checks:** Pantry model tests passed for v1 migration, unknown/zero amounts, input validation, incompatible units, save failure, and reload. A DOM fixture passed for adding, editing, zero stock, multi-name entry, and rejecting a negative amount. JavaScript syntax checks passed. A reviewer found that a single imported item could inherit an unfinished amount; import handlers now clear those fields. Live browser interaction remains unverified. Automatic approval review blocked a local server smoke test that would start and stop a test process.

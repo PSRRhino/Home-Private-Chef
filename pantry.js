@@ -1,4 +1,3 @@
-const PANTRY_KEY = 'home-private-chef.pantry.v1';
 const pantryRecipes = [
   { title: 'Tomato pasta', ingredients: ['pasta', 'tomato', 'garlic', 'onion'], idea: 'A quick tomato sauce tossed through pasta.' },
   { title: 'Carrot and lentil soup', ingredients: ['carrot', 'lentil', 'onion', 'vegetable stock'], idea: 'A warming batch of soup for more than one meal.' },
@@ -8,11 +7,10 @@ const pantryRecipes = [
   { title: 'Bean and cheese jacket potatoes', ingredients: ['potato', 'beans', 'cheese'], idea: 'Bake potatoes and add a warm bean topping.' },
   { title: 'Overnight oats', ingredients: ['oats', 'milk', 'yogurt', 'banana'], idea: 'Mix ahead for an easy breakfast.' }
 ];
-const pantryAliases = {
-  tomatoes: 'tomato', carrots: 'carrot', lentils: 'lentil', chickpeas: 'chickpea', eggs: 'egg', potatoes: 'potato', onions: 'onion', cloves: 'garlic', 'garlic cloves': 'garlic', 'red lentils': 'lentil', 'split red lentils': 'lentil', 'canned chickpeas': 'chickpea', 'tinned chickpeas': 'chickpea', 'kidney beans': 'beans', 'baked beans': 'beans', 'green peas': 'peas', 'frozen peas': 'peas', 'rolled oats': 'oats', 'vegetable broth': 'vegetable stock'
-};
 const pantryForm = document.querySelector('#pantry-form');
 const pantryInput = document.querySelector('#pantry-input');
+const pantryQuantity = document.querySelector('#pantry-quantity');
+const pantryUnit = document.querySelector('#pantry-unit');
 const pantryItems = document.querySelector('#pantry-items');
 const mealIdeas = document.querySelector('#meal-ideas');
 const pantryError = document.querySelector('#pantry-error');
@@ -24,34 +22,18 @@ const setupNote = document.querySelector('#ai-setup-note');
 const setupMessage = document.querySelector('#ai-setup-message');
 const setupHelp = document.querySelector('#ai-setup-help');
 let aiMode = 'checking';
-let pantry = loadPantry();
+let pantry = PantryModel.load(localStorage);
 
-function normalizePantryItem(value) {
-  const cleaned = value.toLowerCase().trim().replace(/^(?:i have|we have|there are|there is)\s+/i, '').replace(/^(?:a|an|some|one|two|three|four|five|six|seven|eight|nine|ten)\s+/i, '').replace(/^\d+(?:[.,]\d+)?\s*(?:g|kg|ml|l|pieces?|pcs?|cans?)?\s+/i, '').replace(/[.!?]+$/, '').trim();
-  return pantryAliases[cleaned] || cleaned;
-}
-
-function parsePantryInput(value) {
-  return [...new Set(value.split(/[,;\n]+|\s+and\s+/i).map(normalizePantryItem).filter(item => item && item.length <= 60))];
-}
-
-function loadPantry() {
-  try {
-    const data = JSON.parse(localStorage.getItem(PANTRY_KEY) || '[]');
-    return Array.isArray(data) ? [...new Set(data.filter(item => typeof item === 'string').map(normalizePantryItem).filter(Boolean))] : [];
-  } catch {
-    return [];
-  }
+function listedPantryNames() {
+  return pantry.filter(item => item.quantity === null || item.quantity > 0).map(item => item.name);
 }
 
 function savePantry(next) {
-  try {
-    localStorage.setItem(PANTRY_KEY, JSON.stringify(next));
+  if (PantryModel.save(localStorage, next)) {
     pantry = next;
     return true;
-  } catch {
-    return false;
   }
+  return false;
 }
 
 function pantryElement(tag, className, value) {
@@ -71,35 +53,73 @@ function rankedIdeas(ingredients) {
 }
 
 function renderPantry() {
+  const names = listedPantryNames();
   aiIdeas.replaceChildren();
   aiStatus.textContent = '';
-  askChef.disabled = !pantry.length || !['ready', 'mock'].includes(aiMode);
+  askChef.disabled = !names.length || !['ready', 'mock'].includes(aiMode);
   pantryItems.replaceChildren();
   if (!pantry.length) pantryItems.append(pantryElement('p', 'pantry-empty', 'Your pantry is empty. Add a few ingredients to get ideas.'));
   pantry.forEach(item => {
     const chip = pantryElement('span', 'pantry-chip');
-    chip.append(pantryElement('span', '', item));
+    chip.append(pantryElement('span', '', item.name));
+    chip.append(pantryElement('span', 'pantry-amount', item.quantity === null ? 'amount unknown' : `${item.quantity} ${item.unit}`));
+    const edit = pantryElement('button', 'pantry-edit-button', 'Edit');
+    edit.type = 'button';
+    edit.setAttribute('aria-label', `Edit available quantity for ${item.name}`);
+    const editor = pantryElement('span', 'pantry-edit');
+    editor.hidden = true;
+    const amountInput = pantryElement('input');
+    amountInput.type = 'number';
+    amountInput.min = '0';
+    amountInput.step = 'any';
+    amountInput.placeholder = 'Amount';
+    amountInput.setAttribute('aria-label', `Available amount of ${item.name}`);
+    amountInput.value = item.quantity === null ? '' : String(item.quantity);
+    const unitInput = pantryElement('select');
+    unitInput.setAttribute('aria-label', `Unit for ${item.name}`);
+    [['', 'unit'], ['g', 'g'], ['kg', 'kg'], ['ml', 'ml'], ['l', 'l'], ['pieces', 'pieces']].forEach(([value, label]) => {
+      const option = pantryElement('option', '', label);
+      option.value = value;
+      unitInput.append(option);
+    });
+    unitInput.value = item.unit;
+    const save = pantryElement('button', '', 'Save');
+    save.type = 'button';
+    save.addEventListener('click', () => {
+      pantryError.textContent = '';
+      try {
+        const quantity = PantryModel.validQuantity(amountInput.value, unitInput.value);
+        if (savePantry(PantryModel.setAmount(pantry, item.name, quantity, quantity === null ? '' : unitInput.value))) renderPantry();
+        else pantryError.textContent = 'This browser could not save your pantry.';
+      } catch (error) { pantryError.textContent = error.message; }
+    });
+    const cancel = pantryElement('button', '', 'Cancel');
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => { editor.hidden = true; });
+    editor.append(amountInput, unitInput, save, cancel);
+    edit.addEventListener('click', () => { editor.hidden = !editor.hidden; if (!editor.hidden) amountInput.focus(); });
+    chip.append(edit, editor);
     const remove = pantryElement('button', '', '×');
     remove.type = 'button';
-    remove.setAttribute('aria-label', `Remove ${item} from pantry`);
+    remove.setAttribute('aria-label', `Remove ${item.name} from pantry`);
     remove.addEventListener('click', () => {
-      if (savePantry(pantry.filter(value => value !== item))) renderPantry();
+      if (savePantry(pantry.filter(value => value.name !== item.name))) renderPantry();
       else pantryError.textContent = 'This browser could not save your pantry.';
     });
     chip.append(remove);
     pantryItems.append(chip);
   });
 
-  const ideas = rankedIdeas(pantry).slice(0, 6);
+  const ideas = rankedIdeas(names).slice(0, 6);
   ideaCount.textContent = ideas.length ? `${ideas.length} ideas` : '';
   mealIdeas.replaceChildren();
-  if (!ideas.length) mealIdeas.append(pantryElement('p', 'pantry-empty', pantry.length ? 'No close matches yet. Add another ingredient to see more ideas.' : 'Your ideas will appear here.'));
+  if (!ideas.length) mealIdeas.append(pantryElement('p', 'pantry-empty', names.length ? 'No close matches yet. Add another ingredient to see more ideas.' : pantry.length ? 'All saved amounts are zero. Update a quantity to see meal ideas.' : 'Your ideas will appear here.'));
   ideas.forEach(recipe => {
     const card = pantryElement('article', 'idea-card');
-    const count = pantryElement('p', 'idea-count', `${recipe.matched.length} of ${recipe.ingredients.length} key ingredients on hand`);
+    const count = pantryElement('p', 'idea-count', `${recipe.matched.length} of ${recipe.ingredients.length} key ingredients listed in pantry`);
     card.append(count, pantryElement('h4', '', recipe.title), pantryElement('p', 'idea-description', recipe.idea));
-    card.append(pantryElement('p', 'idea-have', `Use: ${recipe.matched.join(', ')}`));
-    card.append(pantryElement('p', 'idea-missing', recipe.missing.length ? `Still need: ${recipe.missing.join(', ')}` : 'All key ingredients listed are on hand. Check amounts before cooking.'));
+    card.append(pantryElement('p', 'idea-have', `Listed: ${recipe.matched.join(', ')}`));
+    card.append(pantryElement('p', 'idea-missing', recipe.missing.length ? `Still need: ${recipe.missing.join(', ')}` : 'All key ingredient names are listed. Check amounts before cooking.'));
     mealIdeas.append(card);
   });
 }
@@ -107,10 +127,16 @@ function renderPantry() {
 pantryForm.addEventListener('submit', event => {
   event.preventDefault();
   pantryError.textContent = '';
-  const items = parsePantryInput(pantryInput.value);
+  const items = PantryModel.parseNames(pantryInput.value);
   if (!items.length) { pantryError.textContent = 'Add at least one ingredient name.'; return; }
-  if (savePantry([...new Set([...pantry, ...items])])) {
+  if (items.length > 1 && (pantryQuantity.value.trim() || pantryUnit.value)) { pantryError.textContent = 'Enter one grocery to set its quantity, or leave quantity blank and edit items after adding.'; return; }
+  let quantity;
+  try { quantity = PantryModel.validQuantity(pantryQuantity.value, pantryUnit.value); }
+  catch (error) { pantryError.textContent = error.message; return; }
+  if (savePantry(PantryModel.addNames(pantry, items, quantity, quantity === null ? '' : pantryUnit.value))) {
     pantryInput.value = '';
+    pantryQuantity.value = '';
+    pantryUnit.value = '';
     renderPantry();
   } else pantryError.textContent = 'This browser could not save your pantry.';
 });
@@ -118,28 +144,29 @@ pantryForm.addEventListener('submit', event => {
 renderPantry();
 
 askChef.addEventListener('click', async () => {
-  if (!pantry.length) { aiStatus.textContent = 'Add groceries to your pantry first.'; return; }
+  const names = listedPantryNames();
+  if (!names.length) { aiStatus.textContent = 'Add groceries with an unknown or positive amount first.'; return; }
   askChef.disabled = true;
   aiStatus.textContent = 'Finding more meals for your pantry…';
   aiIdeas.replaceChildren();
   try {
-    const response = await fetch('/api/suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: pantry }) });
+    const response = await fetch('/api/suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: names }) });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Could not suggest meals.');
     aiStatus.textContent = result.source === 'mock' ? 'Demo ideas from the mock service:' : 'AI ideas based on your saved pantry. Check ingredients and amounts before cooking:';
     if (!result.meals?.length) { aiStatus.textContent = 'No useful matches came back. Try adding more pantry items.'; return; }
     result.meals.forEach(meal => {
       const card = pantryElement('article', 'idea-card ai-idea');
-      card.append(pantryElement('p', 'idea-count', `${meal.matched.length} of ${meal.total} key ingredients on hand`));
+      card.append(pantryElement('p', 'idea-count', `${meal.matched.length} of ${meal.total} key ingredient names listed in pantry`));
       card.append(pantryElement('h4', '', meal.title), pantryElement('p', 'idea-description', meal.summary));
-      card.append(pantryElement('p', 'idea-have', `Use: ${meal.matched.join(', ')}`));
-      card.append(pantryElement('p', 'idea-missing', meal.missing.length ? `Still need: ${meal.missing.join(', ')}` : 'All key ingredients listed are on hand. Check amounts before cooking.'));
+      card.append(pantryElement('p', 'idea-have', `Listed: ${meal.matched.join(', ')}`));
+      card.append(pantryElement('p', 'idea-missing', meal.missing.length ? `Still need: ${meal.missing.join(', ')}` : 'All key ingredient names are listed. Check amounts before cooking.'));
       aiIdeas.append(card);
     });
   } catch (error) {
     aiStatus.textContent = error.message || 'Could not suggest meals.';
   } finally {
-    askChef.disabled = !pantry.length || !['ready', 'mock'].includes(aiMode);
+    askChef.disabled = !listedPantryNames().length || !['ready', 'mock'].includes(aiMode);
   }
 });
 
@@ -166,6 +193,8 @@ async function sendRecording(blob) {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Transcription failed.');
     pantryInput.value = [pantryInput.value.trim(), result.text].filter(Boolean).join(', ');
+    pantryQuantity.value = '';
+    pantryUnit.value = '';
     pantryInput.focus();
     voiceStatus.textContent = `${result.source === 'mock' ? 'Demo transcript' : 'Transcript'} added to the text box. Review and select Add groceries.`;
   } catch (error) {
@@ -219,6 +248,8 @@ documentButton.addEventListener('click', async () => {
     if (!response.ok) throw new Error(result.error || 'Could not read the document.');
     if (!result.items?.length) { documentStatus.textContent = 'No grocery items were found. Try a clearer document or type the items.'; return; }
     pantryInput.value = [pantryInput.value.trim(), result.items.join(', ')].filter(Boolean).join(', ');
+    pantryQuantity.value = '';
+    pantryUnit.value = '';
     pantryInput.focus();
     documentStatus.textContent = `${result.source === 'mock' ? 'Demo items' : 'Recognized items'} added to the text box. Review and select Add groceries.`;
   } catch (error) {
@@ -269,6 +300,8 @@ localReceiptButton.addEventListener('click', async () => {
     const items = receiptItems(raw);
     if (!items.length) { receiptStatus.textContent = 'No known food items found. Open the recognized text below and enter any foods manually.'; return; }
     pantryInput.value = [pantryInput.value.trim(), items.join(', ')].filter(Boolean).join(', ');
+    pantryQuantity.value = '';
+    pantryUnit.value = '';
     pantryInput.focus();
     receiptStatus.textContent = `${items.length} food items added to the text box. Check them against the receipt, then select Add groceries. Unrecognized foods may be in the text below.`;
   } catch (error) {
@@ -295,6 +328,8 @@ photoButton.addEventListener('click', async () => {
     if (!response.ok) throw new Error(result.error || 'Could not read the photo.');
     if (!result.items?.length) { photoStatus.textContent = 'No clear groceries were found. For a bill, try a straight, well-lit photo with readable product lines, or type the items.'; return; }
     pantryInput.value = [pantryInput.value.trim(), result.items.join(', ')].filter(Boolean).join(', ');
+    pantryQuantity.value = '';
+    pantryUnit.value = '';
     pantryInput.focus();
     photoStatus.textContent = `${result.source === 'mock' ? 'Demo items' : 'Recognized items'} added to the text box. Review and select Add groceries.`;
   } catch (error) {
@@ -321,7 +356,7 @@ async function checkAiAvailability() {
   documentButton.disabled = !canUseAi;
   photoInput.disabled = false;
   photoButton.disabled = !canUseAi;
-  askChef.disabled = !canUseAi || !pantry.length;
+  askChef.disabled = !canUseAi || !listedPantryNames().length;
   setupNote.hidden = mode === 'ready';
   setupHelp.hidden = mode === 'mock';
   if (mode === 'file') setupMessage.textContent = 'You opened index.html directly. Local receipt reading works here; AI features need the local server and an API key.';

@@ -13,7 +13,8 @@ const staticFiles = new Map([
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/pantry.js', ['pantry.js', 'text/javascript; charset=utf-8']],
-  ['/receipt-ocr.js', ['receipt-ocr.js', 'text/javascript; charset=utf-8']]
+  ['/receipt-ocr.js', ['receipt-ocr.js', 'text/javascript; charset=utf-8']],
+  ['/pantry-model.js', ['pantry-model.js', 'text/javascript; charset=utf-8']]
 ]);
 
 function sendJson(response, code, data) {

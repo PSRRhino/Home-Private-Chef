@@ -4,7 +4,7 @@
 
 **Problem:** Deciding what to cook and remembering every ingredient for the shop takes repeated effort.
 
-**Outcome:** Plan a week of meals, then prepare a combined grocery list from that plan.
+**Outcome:** Maintain available grocery quantities, discover high protein meal prep recipes from those groceries, then prepare a grocery list for the meals chosen for the week.
 
 **First slice:** A local weekly meal planner with meals, servings, and structured ingredients on `feature/meal-planning`.
 
@@ -31,3 +31,5 @@
 **Seventh slice:** On `feature/photo-pantry-input`, accept a grocery JPG, PNG, or WebP; identify visible food through the same local service; and require review before adding it to the pantry.
 
 **Eighth slice:** On `feature/ai-meal-suggestions`, request three fresh ideas from saved pantry names. Compute which suggested ingredients are on hand in the local service, show missing items, and never save an idea automatically.
+
+**Revised direction (2026-12-13):** Use a quantity-aware pantry and online Spoonacular recipes with ingredients, steps, and per-serving nutrition. Prefer Indian, Asian, and fusion; avoid fish, beef, and pork. Support both directions: pantry to recipes and chosen meal prep recipes to shopping deficits. Pause OCR work. See the approved design under `docs/superpowers/specs/` for the branch sequence.
