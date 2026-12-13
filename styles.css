@@ -177,3 +177,5 @@ dialog form{padding:22px 18px}
 }
 @media print{body{background:#fff}.topbar,.hero,.pantry,.planner,.prep,footer,#print-list{display:none!important}.app-shell{max-width:none;padding:0}.shopping{padding:0}.shopping .section-heading{margin-bottom:20px}.shopping-panel{border:0;padding:0}.shopping-items{grid-template-columns:repeat(2,minmax(0,1fr))}.shopping-item{break-inside:avoid}}
 
+/* Preserve receipt line breaks while keeping long OCR lines within the panel. */
+#receipt-raw-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18rem; overflow: auto; }

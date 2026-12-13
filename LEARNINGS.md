@@ -72,3 +72,10 @@
 - **Blocker:** API sign-in showed `enterprise_sso_login_unavailable` before key creation. This is an account and product SSO issue outside the app.
 - **Decision:** Link the official SSO and support instructions in setup guidance. Keep text pantry entry available while real recognition is blocked.
 - **Next experiment:** Once an approved API sign-in path is available, test one redacted bill and review the extracted items before adding them to the pantry.
+
+## 2026-12-13 — Local receipt OCR
+
+- **Capability:** A JPG receipt can be read in the browser without an OpenAI API key. The app extracts food names into the pantry review box and shows raw OCR text for corrections.
+- **Decision:** Use Tesseract.js with German language data, loaded when needed. The photo stays in the browser; OCR assets require an internet connection on first use.
+- **Limit:** The food matcher is conservative and may omit unfamiliar items or misread blurred lines. The user must review before saving.
+- **Checks:** A receipt-style parser fixture recognized 29 foods, including abbreviated German items, and excluded non-food product lines. JavaScript syntax checks passed. The CDN script URL returned HTTP 200. A browser run against the uploaded JPG was blocked by automatic approval review, so actual OCR accuracy and the click-through remain unverified.

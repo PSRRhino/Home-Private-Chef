@@ -231,6 +231,55 @@ documentButton.addEventListener('click', async () => {
 const photoInput = document.querySelector('#pantry-photo');
 const photoButton = document.querySelector('#analyze-photo');
 const photoStatus = document.querySelector('#photo-status');
+const localReceiptButton = document.querySelector('#read-receipt-local');
+const receiptStatus = document.querySelector('#receipt-status');
+const receiptRaw = document.querySelector('#receipt-raw');
+const receiptRawText = document.querySelector('#receipt-raw-text');
+
+function loadReceiptOcr() {
+  if (window.Tesseract) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';
+    script.onload = resolve;
+    script.onerror = () => reject(new Error('Could not download receipt reading software. Check your internet connection.'));
+    document.head.append(script);
+  });
+}
+
+localReceiptButton.addEventListener('click', async () => {
+  const file = photoInput.files?.[0];
+  if (!file) { receiptStatus.textContent = 'Choose a JPG, PNG, or WebP receipt in the photo picker above.'; return; }
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { receiptStatus.textContent = 'Choose a JPG, PNG, or WebP receipt.'; return; }
+  if (file.size > 10_000_000) { receiptStatus.textContent = 'Choose a photo smaller than 10 MB.'; return; }
+  localReceiptButton.disabled = true;
+  receiptStatus.textContent = 'Loading receipt reader…';
+  let worker;
+  try {
+    await loadReceiptOcr();
+    worker = await Tesseract.createWorker('deu', 1, {
+      logger: update => {
+        if (update.status === 'recognizing text') receiptStatus.textContent = `Reading receipt… ${Math.round(update.progress * 100)}%`;
+      }
+    });
+    const result = await worker.recognize(file);
+    const raw = result.data.text.trim();
+    receiptRawText.textContent = raw;
+    receiptRaw.hidden = !raw;
+    const items = receiptItems(raw);
+    if (!items.length) { receiptStatus.textContent = 'No known food items found. Open the recognized text below and enter any foods manually.'; return; }
+    pantryInput.value = [pantryInput.value.trim(), items.join(', ')].filter(Boolean).join(', ');
+    pantryInput.focus();
+    receiptStatus.textContent = `${items.length} food items added to the text box. Check them against the receipt, then select Add groceries. Unrecognized foods may be in the text below.`;
+  } catch (error) {
+    receiptStatus.textContent = error.message || 'Could not read the receipt locally.';
+  } finally {
+    if (worker) {
+      try { await worker.terminate(); } catch { /* The reading result is already available. */ }
+    }
+    localReceiptButton.disabled = false;
+  }
+});
 
 photoButton.addEventListener('click', async () => {
   const file = photoInput.files?.[0];
@@ -270,19 +319,19 @@ async function checkAiAvailability() {
   voiceButton.disabled = !canUseVoice;
   documentInput.disabled = !canUseAi;
   documentButton.disabled = !canUseAi;
-  photoInput.disabled = !canUseAi;
+  photoInput.disabled = false;
   photoButton.disabled = !canUseAi;
   askChef.disabled = !canUseAi || !pantry.length;
   setupNote.hidden = mode === 'ready';
   setupHelp.hidden = mode === 'mock';
-  if (mode === 'file') setupMessage.textContent = 'You opened index.html directly. Bill reading needs the local server and an API key.';
+  if (mode === 'file') setupMessage.textContent = 'You opened index.html directly. Local receipt reading works here; AI features need the local server and an API key.';
   else if (mode === 'key-missing') setupMessage.textContent = 'The local server is running, but no OpenAI API key is configured.';
   else if (mode === 'mock') setupMessage.textContent = 'Demo mode is on. Recognized items are synthetic and will not come from your bill.';
   else if (mode === 'unavailable') setupMessage.textContent = 'The local server did not report its AI status. Restart it from this project folder.';
   if (!canUseVoice) voiceStatus.textContent = canUseAi ? 'Microphone support is unavailable in this browser.' : 'Voice input is available after AI setup.';
   if (!canUseAi) {
     documentStatus.textContent = 'Document reading is available after AI setup.';
-    photoStatus.textContent = 'Bill photo reading is available after AI setup.';
+    photoStatus.textContent = 'AI photo reading is available after AI setup. Use Read selected receipt locally below for JPG bills without a key.';
   }
 }
 
