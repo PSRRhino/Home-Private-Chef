@@ -46,3 +46,10 @@
 - **Decision:** Limit files to 10 MB and allow only four document formats. Files stay out of browser storage unless the user confirms the extracted names.
 - **Check:** The mock endpoint returned synthetic items for a PDF and rejected an unsupported extension with HTTP 400. A real OpenAI request and browser file selection were not run.
 - **Next experiment:** Apply the same review flow to a grocery photo.
+
+## 2026-12-13 — Photo pantry input
+
+- **Capability:** A photo can be analyzed for visible food items through the local service, with names reviewed before saving.
+- **Decision:** Limit input to JPG, PNG, and WebP under 10 MB. Ask the model to omit unclear items rather than invent them.
+- **Check:** The mock endpoint returned synthetic items for a PNG and rejected an unsupported MIME type with HTTP 400. A real OpenAI request and mobile camera interaction were not run.
+- **Next experiment:** Generate more varied meal ideas from saved pantry items, while showing the exact ingredients used and still needed.

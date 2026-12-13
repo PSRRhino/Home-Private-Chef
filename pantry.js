@@ -201,3 +201,35 @@ documentButton.addEventListener('click', async () => {
     documentButton.disabled = false;
   }
 });
+
+const photoInput = document.querySelector('#pantry-photo');
+const photoButton = document.querySelector('#analyze-photo');
+const photoStatus = document.querySelector('#photo-status');
+
+if (location.protocol !== 'http:') {
+  photoButton.disabled = true;
+  photoStatus.textContent = 'Run the local server to read a photo.';
+}
+
+photoButton.addEventListener('click', async () => {
+  const file = photoInput.files?.[0];
+  if (!file) { photoStatus.textContent = 'Choose a grocery photo first.'; return; }
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { photoStatus.textContent = 'Choose a JPG, PNG, or WebP photo.'; return; }
+  if (file.size > 10_000_000) { photoStatus.textContent = 'Choose a photo smaller than 10 MB.'; return; }
+  photoButton.disabled = true;
+  photoStatus.textContent = 'Finding groceries in your photo…';
+  try {
+    const dataUrl = await fileDataUrl(file);
+    const response = await fetch('/api/extract-image', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mimeType: file.type, data: dataUrl.split(',')[1] }) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Could not read the photo.');
+    if (!result.items?.length) { photoStatus.textContent = 'No clear groceries were found. Try a brighter photo or type the items.'; return; }
+    pantryInput.value = result.items.join(', ');
+    pantryInput.focus();
+    photoStatus.textContent = `${result.source === 'mock' ? 'Demo items' : 'Recognized items'} added to the text box. Review and select Add groceries.`;
+  } catch (error) {
+    photoStatus.textContent = error.message || 'Could not read the photo.';
+  } finally {
+    photoButton.disabled = false;
+  }
+});

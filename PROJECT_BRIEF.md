@@ -27,3 +27,5 @@
 **Fifth slice:** On `feature/voice-pantry-input`, record a grocery list, send it through a local service for transcription, and require review before adding it to the pantry. Use mock responses for development tests.
 
 **Sixth slice:** On `feature/document-pantry-input`, accept a grocery PDF, DOCX, TXT, or CSV; extract food names through the same local service; and require review before adding them to the pantry.
+
+**Seventh slice:** On `feature/photo-pantry-input`, accept a grocery JPG, PNG, or WebP; identify visible food through the same local service; and require review before adding it to the pantry.
