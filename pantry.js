@@ -20,12 +20,12 @@ const ideaCount = document.querySelector('#idea-count');
 let pantry = loadPantry();
 
 function normalizePantryItem(value) {
-  const cleaned = value.toLowerCase().trim().replace(/^\d+(?:[.,]\d+)?\s*(?:g|kg|ml|l|pieces?|pcs?|cans?)?\s+/i, '').replace(/[.!?]+$/, '').trim();
+  const cleaned = value.toLowerCase().trim().replace(/^(?:i have|we have|there are|there is)\s+/i, '').replace(/^\d+(?:[.,]\d+)?\s*(?:g|kg|ml|l|pieces?|pcs?|cans?)?\s+/i, '').replace(/[.!?]+$/, '').trim();
   return pantryAliases[cleaned] || cleaned;
 }
 
 function parsePantryInput(value) {
-  return [...new Set(value.split(/[,;\n]+/).map(normalizePantryItem).filter(item => item && item.length <= 60))];
+  return [...new Set(value.split(/[,;\n]+|\s+and\s+/i).map(normalizePantryItem).filter(item => item && item.length <= 60))];
 }
 
 function loadPantry() {
@@ -106,3 +106,67 @@ pantryForm.addEventListener('submit', event => {
 });
 
 renderPantry();
+
+const voiceButton = document.querySelector('#record-voice');
+const voiceStatus = document.querySelector('#voice-status');
+let recorder = null;
+let voiceStream = null;
+
+function audioDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('Could not read the recording.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function sendRecording(blob) {
+  voiceStatus.textContent = 'Transcribing your grocery list…';
+  voiceButton.disabled = true;
+  try {
+    const dataUrl = await audioDataUrl(blob);
+    const response = await fetch('/api/transcribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mimeType: blob.type.split(';')[0], data: dataUrl.split(',')[1] }) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Transcription failed.');
+    pantryInput.value = result.text;
+    pantryInput.focus();
+    voiceStatus.textContent = `${result.source === 'mock' ? 'Demo transcript' : 'Transcript'} added to the text box. Review and select Add groceries.`;
+  } catch (error) {
+    voiceStatus.textContent = error.message || 'Could not transcribe the recording.';
+  } finally {
+    voiceButton.disabled = false;
+    voiceButton.textContent = '◉ Record voice list';
+  }
+}
+
+if (location.protocol !== 'http:' || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+  voiceButton.disabled = true;
+  voiceStatus.textContent = 'Run the local server in a browser with microphone support to use voice input.';
+}
+
+voiceButton.addEventListener('click', async () => {
+  if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+  try {
+    voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const preferred = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(type => MediaRecorder.isTypeSupported(type));
+    recorder = preferred ? new MediaRecorder(voiceStream, { mimeType: preferred }) : new MediaRecorder(voiceStream);
+    const chunks = [];
+    recorder.addEventListener('dataavailable', event => { if (event.data.size) chunks.push(event.data); });
+    recorder.addEventListener('stop', () => {
+      voiceStream.getTracks().forEach(track => track.stop());
+      voiceStream = null;
+      const blob = new Blob(chunks, { type: recorder.mimeType });
+      if (blob.size) sendRecording(blob);
+      else voiceStatus.textContent = 'No audio was recorded. Try again.';
+      recorder = null;
+    }, { once: true });
+    recorder.start();
+    voiceButton.textContent = '■ Stop recording';
+    voiceStatus.textContent = 'Recording… Stop when you finish listing your groceries.';
+  } catch (error) {
+    if (voiceStream) voiceStream.getTracks().forEach(track => track.stop());
+    voiceStream = null;
+    voiceStatus.textContent = 'Microphone access was not available. Check browser permission and try again.';
+  }
+});

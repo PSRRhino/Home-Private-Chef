@@ -39,6 +39,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .pantry-entry{display:flex;align-items:start;gap:12px}
 .pantry-entry textarea{flex:1;min-width:0;resize:vertical;min-height:62px;border:1px solid #d5ddcf;border-radius:7px;padding:12px;background:#fff;color:#23372b;font:inherit;font-size:13px}
 .pantry-entry .button{white-space:nowrap}
+.pantry-tools{display:flex;align-items:center;gap:12px;margin:9px 0 2px}
+.pantry-tools .button{padding:7px 10px}
+.pantry-tools span{font-size:11px;color:#71816d}
+.pantry-tools button:disabled{opacity:.5;cursor:not-allowed}
 .input-hint{font-size:11px;color:#71816d;margin:8px 0 0}
 .pantry-panel .form-error{margin:5px 0 0}
 .pantry-items{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 25px;min-height:28px}
@@ -146,7 +150,7 @@ form input::placeholder{color:#aab2a6}
 .week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .day-card{min-height:190px}
 }
-@media(max-width:650px){.shopping-items,.meal-ideas{grid-template-columns:1fr}.shopping .section-heading{align-items:start}.shopping-panel,.prep-panel,.pantry-panel{padding:18px}.prep-panel form{grid-template-columns:1fr}.prep-panel form .button{width:100%}.pantry-entry{flex-direction:column}.pantry-entry textarea,.pantry-entry .button{width:100%}}
+@media(max-width:650px){.shopping-items,.meal-ideas{grid-template-columns:1fr}.shopping .section-heading{align-items:start}.shopping-panel,.prep-panel,.pantry-panel{padding:18px}.prep-panel form{grid-template-columns:1fr}.prep-panel form .button{width:100%}.pantry-entry,.pantry-tools{flex-direction:column;align-items:stretch}.pantry-entry textarea,.pantry-entry .button{width:100%}}
 @media(max-width:390px){.week-grid{grid-template-columns:1fr}
 .form-grid{grid-template-columns:1fr}
 .ingredient-row{grid-template-columns:55px 70px 1fr 22px}

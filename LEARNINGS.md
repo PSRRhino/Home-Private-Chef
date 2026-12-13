@@ -32,3 +32,10 @@
 - **Decision:** Rank by key ingredient coverage and show missing items. The user chose an online AI service with their own API key for later voice, document, and photo recognition.
 - **Limit:** Pantry quantities are not known, so a complete ingredient-name match does not prove there is enough food to cook the meal.
 - **Next experiment:** Bring recognized items from voice, documents, and photos into the same pantry review flow.
+
+## 2026-12-13 — Voice pantry input
+
+- **Capability:** A local service can accept a recording and transcribe it with a server-side OpenAI key; the browser presents text for review before saving.
+- **Decision:** Use Node's built-in HTTP server and browser MediaRecorder. PowerShell script execution is blocked on this machine; VS Code's bundled Node runtime ran the service without changing machine policy.
+- **Check:** The local mock server served the app, returned a synthetic transcript for valid audio data, and rejected an image sent to the audio endpoint. A real OpenAI request and microphone interaction were not run.
+- **Next experiment:** Extract groceries from a document, then a photo, using the same review step.
