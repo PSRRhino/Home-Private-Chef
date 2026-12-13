@@ -112,7 +112,7 @@ const voiceStatus = document.querySelector('#voice-status');
 let recorder = null;
 let voiceStream = null;
 
-function audioDataUrl(blob) {
+function fileDataUrl(blob) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
@@ -125,7 +125,7 @@ async function sendRecording(blob) {
   voiceStatus.textContent = 'Transcribing your grocery list…';
   voiceButton.disabled = true;
   try {
-    const dataUrl = await audioDataUrl(blob);
+    const dataUrl = await fileDataUrl(blob);
     const response = await fetch('/api/transcribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mimeType: blob.type.split(';')[0], data: dataUrl.split(',')[1] }) });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Transcription failed.');
@@ -168,5 +168,36 @@ voiceButton.addEventListener('click', async () => {
     if (voiceStream) voiceStream.getTracks().forEach(track => track.stop());
     voiceStream = null;
     voiceStatus.textContent = 'Microphone access was not available. Check browser permission and try again.';
+  }
+});
+
+const documentInput = document.querySelector('#pantry-document');
+const documentButton = document.querySelector('#analyze-document');
+const documentStatus = document.querySelector('#document-status');
+
+if (location.protocol !== 'http:') {
+  documentButton.disabled = true;
+  documentStatus.textContent = 'Run the local server to read a document.';
+}
+
+documentButton.addEventListener('click', async () => {
+  const file = documentInput.files?.[0];
+  if (!file) { documentStatus.textContent = 'Choose a grocery document first.'; return; }
+  if (file.size > 10_000_000) { documentStatus.textContent = 'Choose a file smaller than 10 MB.'; return; }
+  documentButton.disabled = true;
+  documentStatus.textContent = 'Reading grocery items from your document…';
+  try {
+    const dataUrl = await fileDataUrl(file);
+    const response = await fetch('/api/extract-document', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fileName: file.name, data: dataUrl.split(',')[1] }) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Could not read the document.');
+    if (!result.items?.length) { documentStatus.textContent = 'No grocery items were found. Try a clearer document or type the items.'; return; }
+    pantryInput.value = result.items.join(', ');
+    pantryInput.focus();
+    documentStatus.textContent = `${result.source === 'mock' ? 'Demo items' : 'Recognized items'} added to the text box. Review and select Add groceries.`;
+  } catch (error) {
+    documentStatus.textContent = error.message || 'Could not read the document.';
+  } finally {
+    documentButton.disabled = false;
   }
 });

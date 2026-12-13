@@ -39,3 +39,10 @@
 - **Decision:** Use Node's built-in HTTP server and browser MediaRecorder. PowerShell script execution is blocked on this machine; VS Code's bundled Node runtime ran the service without changing machine policy.
 - **Check:** The local mock server served the app, returned a synthetic transcript for valid audio data, and rejected an image sent to the audio endpoint. A real OpenAI request and microphone interaction were not run.
 - **Next experiment:** Extract groceries from a document, then a photo, using the same review step.
+
+## 2026-12-13 — Document pantry input
+
+- **Capability:** A grocery PDF, DOCX, TXT, or CSV can be submitted to the OpenAI Responses API through the local service, with structured food item output placed in the pantry text box for review.
+- **Decision:** Limit files to 10 MB and allow only four document formats. Files stay out of browser storage unless the user confirms the extracted names.
+- **Check:** The mock endpoint returned synthetic items for a PDF and rejected an unsupported extension with HTTP 400. A real OpenAI request and browser file selection were not run.
+- **Next experiment:** Apply the same review flow to a grocery photo.

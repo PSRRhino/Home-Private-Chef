@@ -43,6 +43,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .pantry-tools .button{padding:7px 10px}
 .pantry-tools span{font-size:11px;color:#71816d}
 .pantry-tools button:disabled{opacity:.5;cursor:not-allowed}
+.pantry-file-tool{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:11px 0}
+.pantry-file-tool label{margin:0!important}
+.pantry-file-tool input{width:auto;max-width:230px;padding:0;border:0;background:transparent;font-size:11px}
+.pantry-file-tool .button{padding:7px 10px}
+.pantry-file-tool span{font-size:11px;color:#71816d}
+.pantry-file-tool button:disabled{opacity:.5;cursor:not-allowed}
 .input-hint{font-size:11px;color:#71816d;margin:8px 0 0}
 .pantry-panel .form-error{margin:5px 0 0}
 .pantry-items{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 25px;min-height:28px}

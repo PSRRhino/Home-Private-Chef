@@ -25,3 +25,5 @@
 **User choice for later input features:** Use an online AI service with their own API key for voice, document, and photo recognition. Keep the key server-side; never commit or store it in browser storage. No paid calls during development without separate authorization.
 
 **Fifth slice:** On `feature/voice-pantry-input`, record a grocery list, send it through a local service for transcription, and require review before adding it to the pantry. Use mock responses for development tests.
+
+**Sixth slice:** On `feature/document-pantry-input`, accept a grocery PDF, DOCX, TXT, or CSV; extract food names through the same local service; and require review before adding them to the pantry.
