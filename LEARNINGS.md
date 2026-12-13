@@ -66,3 +66,9 @@
 - **Root cause observed:** The user opened `index.html` directly and had no API key configured. In that mode the existing app disabled **Read photo**, even though its JPG file picker remained usable.
 - **Change:** The app now disables the file picker too and explains the local server and key setup. A `/api/status` endpoint distinguishes real, mock, and missing-key modes. The image prompt now handles printed shopping bill lines as well as visible groceries.
 - **Check:** The browser setup function disabled bill upload and showed the expected message in simulated file and missing-key modes. The local service accepted a JPG in mock mode, reported `mock` and `key-missing` correctly, and returned HTTP 503 for a real-mode JPG request without a key. Real bill recognition remains unverified until a key and an authorized bill are available.
+
+## 2026-12-13 — API account access
+
+- **Blocker:** API sign-in showed `enterprise_sso_login_unavailable` before key creation. This is an account and product SSO issue outside the app.
+- **Decision:** Link the official SSO and support instructions in setup guidance. Keep text pantry entry available while real recognition is blocked.
+- **Next experiment:** Once an approved API sign-in path is available, test one redacted bill and review the extracted items before adding them to the pantry.
