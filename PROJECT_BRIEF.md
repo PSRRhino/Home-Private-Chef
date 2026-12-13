@@ -29,3 +29,5 @@
 **Sixth slice:** On `feature/document-pantry-input`, accept a grocery PDF, DOCX, TXT, or CSV; extract food names through the same local service; and require review before adding them to the pantry.
 
 **Seventh slice:** On `feature/photo-pantry-input`, accept a grocery JPG, PNG, or WebP; identify visible food through the same local service; and require review before adding it to the pantry.
+
+**Eighth slice:** On `feature/ai-meal-suggestions`, request three fresh ideas from saved pantry names. Compute which suggested ingredients are on hand in the local service, show missing items, and never save an idea automatically.

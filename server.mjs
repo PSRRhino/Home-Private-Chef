@@ -68,13 +68,67 @@ const pantrySchema = {
   additionalProperties: false
 };
 
+function outputText(response) {
+  return (Array.isArray(response.output) ? response.output : []).flatMap(item => item.content || []).find(item => item.type === 'output_text')?.text;
+}
+
 function parseItemsResponse(response) {
-  const text = (Array.isArray(response.output) ? response.output : []).flatMap(item => item.content || []).find(item => item.type === 'output_text')?.text;
+  const text = outputText(response);
   if (!text) throw new Error('The recognition service returned no grocery items.');
   let items;
   try { items = JSON.parse(text).items; } catch { throw new Error('The recognition service returned invalid grocery data.'); }
   if (!Array.isArray(items)) throw new Error('The recognition service returned invalid grocery data.');
   return [...new Set(items.filter(item => typeof item === 'string').map(item => item.trim()).filter(item => item && item.length <= 60))].slice(0, 100);
+}
+
+const suggestionSchema = {
+  type: 'object',
+  properties: { meals: { type: 'array', items: {
+    type: 'object',
+    properties: { title: { type: 'string' }, summary: { type: 'string' }, ingredients: { type: 'array', items: { type: 'string' } } },
+    required: ['title', 'summary', 'ingredients'],
+    additionalProperties: false
+  } } },
+  required: ['meals'],
+  additionalProperties: false
+};
+
+function buildSuggestions(rawMeals, pantryItems) {
+  const have = new Set(pantryItems.map(item => item.toLowerCase()));
+  return rawMeals.filter(meal => meal && typeof meal.title === 'string' && typeof meal.summary === 'string' && Array.isArray(meal.ingredients))
+    .map(meal => {
+      const ingredients = [...new Set(meal.ingredients.filter(item => typeof item === 'string').map(item => item.trim().toLowerCase()).filter(item => item && item.length <= 60))].slice(0, 12);
+      return {
+        title: meal.title.trim().slice(0, 80),
+        summary: meal.summary.trim().slice(0, 200),
+        matched: ingredients.filter(item => have.has(item)),
+        missing: ingredients.filter(item => !have.has(item)),
+        total: ingredients.length
+      };
+    })
+    .filter(meal => meal.title && meal.summary && meal.total >= 2 && meal.matched.length)
+    .sort((a, b) => b.matched.length / b.total - a.matched.length / a.total || b.matched.length - a.matched.length)
+    .slice(0, 3);
+}
+
+async function suggestMeals(data) {
+  const pantryItems = Array.isArray(data?.items) ? [...new Set(data.items.filter(item => typeof item === 'string').map(item => item.trim().toLowerCase()).filter(item => item && item.length <= 60))].slice(0, 100) : [];
+  if (!pantryItems.length) throw new Error('Add groceries to your pantry first.');
+  if (mock) return { meals: buildSuggestions([{ title: 'Carrot rice bowls', summary: 'A quick bowl using vegetables and rice.', ingredients: ['carrot', 'rice', 'yogurt'] }], pantryItems), source: 'mock' };
+  const payload = {
+    model: 'gpt-6.2-sol',
+    store: false,
+    reasoning: { effort: 'low' },
+    max_output_tokens: 1200,
+    instructions: 'Suggest three practical home meals from the supplied pantry ingredient names. Use as many on-hand items as practical and no more than three other key ingredients per meal. For each meal, list 2 to 12 key ingredients. Copy pantry ingredient names exactly when using them. Do not assume quantities, dietary preferences, or hidden staples. Do not claim a meal can be made entirely from pantry items unless every listed key ingredient is in the pantry. Return concise JSON matching the schema.',
+    input: [{ role: 'user', content: [{ type: 'input_text', text: `Pantry ingredients: ${JSON.stringify(pantryItems)}` }] }],
+    text: { format: { type: 'json_schema', name: 'meal_ideas', strict: true, schema: suggestionSchema } }
+  };
+  const result = await openAiPost('https://api.openai.com/v1/responses', JSON.stringify(payload), 'application/json');
+  let rawMeals;
+  try { rawMeals = JSON.parse(outputText(result)).meals; } catch { throw new Error('The suggestion service returned invalid meal data.'); }
+  if (!Array.isArray(rawMeals)) throw new Error('The suggestion service returned invalid meal data.');
+  return { meals: buildSuggestions(rawMeals, pantryItems), source: 'openai' };
 }
 
 async function extractDocument(data) {
@@ -140,6 +194,7 @@ const server = createServer(async (request, response) => {
     if (path === '/api/transcribe') return sendJson(response, 200, await transcribeAudio(await readJson(request)));
     if (path === '/api/extract-document') return sendJson(response, 200, await extractDocument(await readJson(request)));
     if (path === '/api/extract-image') return sendJson(response, 200, await extractImage(await readJson(request)));
+    if (path === '/api/suggest') return sendJson(response, 200, await suggestMeals(await readJson(request)));
     return sendJson(response, 404, { error: 'Not found.' });
   } catch (error) {
     const status = error.status || 400;

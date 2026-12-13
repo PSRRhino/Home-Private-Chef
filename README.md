@@ -21,11 +21,14 @@ For a grocery document, choose a PDF, DOCX, TXT, or CSV file under 10 MB and sel
 
 For a grocery photo, choose a JPG, PNG, or WebP under 10 MB and select **Read photo**. On a phone, the file picker can offer the camera. The app uses the [OpenAI vision input](https://developers.openai.com/api/docs/guides/images-vision) to identify visible foods, then shows names for review before saving. Clear, well-lit photos work better; uncertain items may be missed.
 
+Select **Ask chef for more ideas** to request three new meal ideas from saved pantry names. The local service sends those names to OpenAI and compares every suggested ingredient back to the saved pantry before labeling it “on hand.” The ideas are not full recipes and are not saved to the meal plan automatically.
+
+To try recognition and suggestions without an API key or paid calls, start the server with `node server.mjs --mock`. Mock results are synthetic and labeled in the app.
+
 ## Current status
 
-- **Real:** text pantry input and local meal idea matching, weekly planning, meal creation and removal, combined grocery list, shopping checkboxes, print view, prep task checklist, sample meals, browser storage. Voice recording, document extraction, and photo extraction are implemented but have only been tested with mock service responses.
-- **Planned:** broader AI meal suggestions from the saved pantry.
-- **Limits:** data stays in one browser profile and is lost if that profile's site data is cleared. There is no account or sync. Pantry matching uses names, not quantities, and a small set of illustrative meal ideas. Check amounts and full cooking instructions yourself. Grocery ingredients must match after case and surrounding spaces are removed to combine; different units stay separate. A voice recording is sent to OpenAI when you stop; a document or photo is sent only after you select its **Read** button. No employer or customer data is needed.
+- **Real:** text pantry input and local meal idea matching, weekly planning, meal creation and removal, combined grocery list, shopping checkboxes, print view, prep task checklist, sample meals, browser storage. Voice recording, document extraction, photo extraction, and AI meal suggestions are implemented but have only been tested with mock service responses.
+- **Limits:** data stays in one browser profile and is lost if that profile's site data is cleared. There is no account or sync. Pantry matching uses names, not quantities; check amounts, cooking instructions, and dietary needs yourself. The built-in catalog is small. Grocery ingredients must match after case and surrounding spaces are removed to combine; different units stay separate. A voice recording is sent to OpenAI when you stop; a document or photo is sent only after you select its **Read** button; pantry names are sent only when you select **Ask chef for more ideas**. No employer or customer data is needed.
 
 ## Verified result
 

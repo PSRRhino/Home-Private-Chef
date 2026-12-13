@@ -17,10 +17,13 @@ const pantryItems = document.querySelector('#pantry-items');
 const mealIdeas = document.querySelector('#meal-ideas');
 const pantryError = document.querySelector('#pantry-error');
 const ideaCount = document.querySelector('#idea-count');
+const askChef = document.querySelector('#ask-chef');
+const aiStatus = document.querySelector('#ai-status');
+const aiIdeas = document.querySelector('#ai-ideas');
 let pantry = loadPantry();
 
 function normalizePantryItem(value) {
-  const cleaned = value.toLowerCase().trim().replace(/^(?:i have|we have|there are|there is)\s+/i, '').replace(/^\d+(?:[.,]\d+)?\s*(?:g|kg|ml|l|pieces?|pcs?|cans?)?\s+/i, '').replace(/[.!?]+$/, '').trim();
+  const cleaned = value.toLowerCase().trim().replace(/^(?:i have|we have|there are|there is)\s+/i, '').replace(/^(?:a|an|some|one|two|three|four|five|six|seven|eight|nine|ten)\s+/i, '').replace(/^\d+(?:[.,]\d+)?\s*(?:g|kg|ml|l|pieces?|pcs?|cans?)?\s+/i, '').replace(/[.!?]+$/, '').trim();
   return pantryAliases[cleaned] || cleaned;
 }
 
@@ -64,6 +67,9 @@ function rankedIdeas(ingredients) {
 }
 
 function renderPantry() {
+  aiIdeas.replaceChildren();
+  aiStatus.textContent = location.protocol === 'http:' ? '' : 'Run the local server to request more AI meal ideas.';
+  askChef.disabled = !pantry.length || location.protocol !== 'http:';
   pantryItems.replaceChildren();
   if (!pantry.length) pantryItems.append(pantryElement('p', 'pantry-empty', 'Your pantry is empty. Add a few ingredients to get ideas.'));
   pantry.forEach(item => {
@@ -107,6 +113,32 @@ pantryForm.addEventListener('submit', event => {
 
 renderPantry();
 
+askChef.addEventListener('click', async () => {
+  if (!pantry.length) { aiStatus.textContent = 'Add groceries to your pantry first.'; return; }
+  askChef.disabled = true;
+  aiStatus.textContent = 'Finding more meals for your pantry…';
+  aiIdeas.replaceChildren();
+  try {
+    const response = await fetch('/api/suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: pantry }) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Could not suggest meals.');
+    aiStatus.textContent = result.source === 'mock' ? 'Demo ideas from the mock service:' : 'AI ideas based on your saved pantry. Check ingredients and amounts before cooking:';
+    if (!result.meals?.length) { aiStatus.textContent = 'No useful matches came back. Try adding more pantry items.'; return; }
+    result.meals.forEach(meal => {
+      const card = pantryElement('article', 'idea-card ai-idea');
+      card.append(pantryElement('p', 'idea-count', `${meal.matched.length} of ${meal.total} key ingredients on hand`));
+      card.append(pantryElement('h4', '', meal.title), pantryElement('p', 'idea-description', meal.summary));
+      card.append(pantryElement('p', 'idea-have', `Use: ${meal.matched.join(', ')}`));
+      card.append(pantryElement('p', 'idea-missing', meal.missing.length ? `Still need: ${meal.missing.join(', ')}` : 'All key ingredients listed are on hand. Check amounts before cooking.'));
+      aiIdeas.append(card);
+    });
+  } catch (error) {
+    aiStatus.textContent = error.message || 'Could not suggest meals.';
+  } finally {
+    askChef.disabled = false;
+  }
+});
+
 const voiceButton = document.querySelector('#record-voice');
 const voiceStatus = document.querySelector('#voice-status');
 let recorder = null;
@@ -129,7 +161,7 @@ async function sendRecording(blob) {
     const response = await fetch('/api/transcribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mimeType: blob.type.split(';')[0], data: dataUrl.split(',')[1] }) });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Transcription failed.');
-    pantryInput.value = result.text;
+    pantryInput.value = [pantryInput.value.trim(), result.text].filter(Boolean).join(', ');
     pantryInput.focus();
     voiceStatus.textContent = `${result.source === 'mock' ? 'Demo transcript' : 'Transcript'} added to the text box. Review and select Add groceries.`;
   } catch (error) {
@@ -192,7 +224,7 @@ documentButton.addEventListener('click', async () => {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Could not read the document.');
     if (!result.items?.length) { documentStatus.textContent = 'No grocery items were found. Try a clearer document or type the items.'; return; }
-    pantryInput.value = result.items.join(', ');
+    pantryInput.value = [pantryInput.value.trim(), result.items.join(', ')].filter(Boolean).join(', ');
     pantryInput.focus();
     documentStatus.textContent = `${result.source === 'mock' ? 'Demo items' : 'Recognized items'} added to the text box. Review and select Add groceries.`;
   } catch (error) {
@@ -224,7 +256,7 @@ photoButton.addEventListener('click', async () => {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Could not read the photo.');
     if (!result.items?.length) { photoStatus.textContent = 'No clear groceries were found. Try a brighter photo or type the items.'; return; }
-    pantryInput.value = result.items.join(', ');
+    pantryInput.value = [pantryInput.value.trim(), result.items.join(', ')].filter(Boolean).join(', ');
     pantryInput.focus();
     photoStatus.textContent = `${result.source === 'mock' ? 'Demo items' : 'Recognized items'} added to the text box. Review and select Add groceries.`;
   } catch (error) {

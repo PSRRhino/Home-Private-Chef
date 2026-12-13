@@ -58,6 +58,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .ideas-heading{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #d5ddcf;padding-top:22px;margin-bottom:14px}
 .ideas-heading h3{font-family:'DM Serif Display',Georgia,serif;font-size:25px;font-weight:400;margin:0}
 .ideas-heading span{font-size:12px;color:#71816d}
+.ideas-heading>div{display:flex;align-items:center;gap:12px}
+.ideas-heading .button{padding:9px 12px;font-size:11px}
+.ideas-heading .button:disabled{opacity:.5;cursor:not-allowed}
+.ai-status{color:#58745d;font-size:12px;margin:18px 0 10px}
+.ai-status:empty{display:none}
+.ai-idea{border-color:#9dac8b}
 .meal-ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .idea-card{background:#fff;border:1px solid #e0e6da;border-radius:9px;padding:17px}
 .idea-card h4{font-family:'DM Serif Display',Georgia,serif;font-size:22px;font-weight:400;line-height:1.1;margin:7px 0 8px}
@@ -156,7 +162,7 @@ form input::placeholder{color:#aab2a6}
 .week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .day-card{min-height:190px}
 }
-@media(max-width:650px){.shopping-items,.meal-ideas{grid-template-columns:1fr}.shopping .section-heading{align-items:start}.shopping-panel,.prep-panel,.pantry-panel{padding:18px}.prep-panel form{grid-template-columns:1fr}.prep-panel form .button{width:100%}.pantry-entry,.pantry-tools{flex-direction:column;align-items:stretch}.pantry-entry textarea,.pantry-entry .button{width:100%}}
+@media(max-width:650px){.shopping-items,.meal-ideas{grid-template-columns:1fr}.shopping .section-heading{align-items:start}.shopping-panel,.prep-panel,.pantry-panel{padding:18px}.prep-panel form{grid-template-columns:1fr}.prep-panel form .button{width:100%}.pantry-entry,.pantry-tools{flex-direction:column;align-items:stretch}.pantry-entry textarea,.pantry-entry .button{width:100%}.ideas-heading{align-items:start;gap:10px;flex-direction:column}}
 @media(max-width:390px){.week-grid{grid-template-columns:1fr}
 .form-grid{grid-template-columns:1fr}
 .ingredient-row{grid-template-columns:55px 70px 1fr 22px}

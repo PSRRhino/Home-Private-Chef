@@ -53,3 +53,10 @@
 - **Decision:** Limit input to JPG, PNG, and WebP under 10 MB. Ask the model to omit unclear items rather than invent them.
 - **Check:** The mock endpoint returned synthetic items for a PNG and rejected an unsupported MIME type with HTTP 400. A real OpenAI request and mobile camera interaction were not run.
 - **Next experiment:** Generate more varied meal ideas from saved pantry items, while showing the exact ingredients used and still needed.
+
+## 2026-12-13 — AI meal suggestions
+
+- **Capability:** The local service can request structured meal ideas from pantry names and label each key ingredient as on hand or missing by checking the saved pantry list.
+- **Decision:** AI ideas remain a separate, optional action. The built-in suggestions continue to work without an API key or paid call.
+- **Check:** The mock endpoint returned a meal with `carrot` and `rice` marked on hand and `yogurt` missing; an empty pantry received HTTP 400. A real OpenAI request and browser interaction were not run.
+- **Next experiment:** Use real household input after the user configures their own key and confirms API use, then review recognition mistakes and suggestion usefulness.
