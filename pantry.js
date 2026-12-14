@@ -11,6 +11,7 @@ const pantryForm = document.querySelector('#pantry-form');
 const pantryInput = document.querySelector('#pantry-input');
 const pantryQuantity = document.querySelector('#pantry-quantity');
 const pantryUnit = document.querySelector('#pantry-unit');
+const pantryPreparation = document.querySelector('#pantry-preparation');
 const pantryItems = document.querySelector('#pantry-items');
 const mealIdeas = document.querySelector('#meal-ideas');
 const pantryError = document.querySelector('#pantry-error');
@@ -25,7 +26,7 @@ let aiMode = 'checking';
 let pantry = PantryModel.load(localStorage);
 
 function listedPantryNames() {
-  return pantry.filter(item => item.quantity === null || item.quantity > 0).map(item => item.name);
+  return [...new Set(pantry.filter(item => item.quantity === null || item.quantity > 0).map(item => item.name))];
 }
 
 function savePantry(next) {
@@ -62,10 +63,10 @@ function renderPantry() {
   pantry.forEach(item => {
     const chip = pantryElement('span', 'pantry-chip');
     chip.append(pantryElement('span', '', item.name));
-    chip.append(pantryElement('span', 'pantry-amount', item.quantity === null ? 'amount unknown' : `${item.quantity} ${item.unit}`));
+    chip.append(pantryElement('span', 'pantry-amount', `${item.quantity === null ? 'amount unknown' : `${item.quantity} ${item.unit}`} · ${item.preparation === 'unprepared' ? 'as bought' : item.preparation === 'cooked' ? 'cooked/prepared' : 'state unknown'}`));
     const edit = pantryElement('button', 'pantry-edit-button', 'Edit');
     edit.type = 'button';
-    edit.setAttribute('aria-label', `Edit available quantity for ${item.name}`);
+    edit.setAttribute('aria-label', `Edit ${item.name}, ${item.preparation}`);
     const editor = pantryElement('span', 'pantry-edit');
     editor.hidden = true;
     const amountInput = pantryElement('input');
@@ -83,27 +84,36 @@ function renderPantry() {
       unitInput.append(option);
     });
     unitInput.value = item.unit;
+    const preparationInput = pantryElement('select');
+    preparationInput.setAttribute('aria-label', `Preparation state for ${item.name}`);
+    [['unknown', 'Not sure'], ['unprepared', 'As bought'], ['cooked', 'Cooked/prepared']].forEach(([value, label]) => {
+      const option = pantryElement('option', '', label);
+      option.value = value;
+      preparationInput.append(option);
+    });
+    preparationInput.value = item.preparation;
     const save = pantryElement('button', '', 'Save');
     save.type = 'button';
     save.addEventListener('click', () => {
       pantryError.textContent = '';
       try {
         const quantity = PantryModel.validQuantity(amountInput.value, unitInput.value);
-        if (savePantry(PantryModel.setAmount(pantry, item.name, quantity, quantity === null ? '' : unitInput.value))) renderPantry();
+        const next = PantryModel.setAmount(pantry, item.name, item.preparation, quantity, quantity === null ? '' : unitInput.value);
+        if (savePantry(PantryModel.setPreparation(next, item.name, item.preparation, preparationInput.value))) renderPantry();
         else pantryError.textContent = 'This browser could not save your pantry.';
       } catch (error) { pantryError.textContent = error.message; }
     });
     const cancel = pantryElement('button', '', 'Cancel');
     cancel.type = 'button';
     cancel.addEventListener('click', () => { editor.hidden = true; });
-    editor.append(amountInput, unitInput, save, cancel);
+    editor.append(amountInput, unitInput, preparationInput, save, cancel);
     edit.addEventListener('click', () => { editor.hidden = !editor.hidden; if (!editor.hidden) amountInput.focus(); });
     chip.append(edit, editor);
     const remove = pantryElement('button', '', '×');
     remove.type = 'button';
-    remove.setAttribute('aria-label', `Remove ${item.name} from pantry`);
+    remove.setAttribute('aria-label', `Remove ${item.name}, ${item.preparation}, from pantry`);
     remove.addEventListener('click', () => {
-      if (savePantry(pantry.filter(value => value.name !== item.name))) renderPantry();
+      if (savePantry(pantry.filter(value => value.name !== item.name || value.preparation !== item.preparation))) renderPantry();
       else pantryError.textContent = 'This browser could not save your pantry.';
     });
     chip.append(remove);
@@ -133,10 +143,11 @@ pantryForm.addEventListener('submit', event => {
   let quantity;
   try { quantity = PantryModel.validQuantity(pantryQuantity.value, pantryUnit.value); }
   catch (error) { pantryError.textContent = error.message; return; }
-  if (savePantry(PantryModel.addNames(pantry, items, quantity, quantity === null ? '' : pantryUnit.value))) {
+  if (savePantry(PantryModel.addNames(pantry, items, quantity, quantity === null ? '' : pantryUnit.value, pantryPreparation.value))) {
     pantryInput.value = '';
     pantryQuantity.value = '';
     pantryUnit.value = '';
+    pantryPreparation.value = 'unprepared';
     renderPantry();
   } else pantryError.textContent = 'This browser could not save your pantry.';
 });
@@ -195,6 +206,7 @@ async function sendRecording(blob) {
     pantryInput.value = [pantryInput.value.trim(), result.text].filter(Boolean).join(', ');
     pantryQuantity.value = '';
     pantryUnit.value = '';
+    pantryPreparation.value = 'unknown';
     pantryInput.focus();
     voiceStatus.textContent = `${result.source === 'mock' ? 'Demo transcript' : 'Transcript'} added to the text box. Review and select Add groceries.`;
   } catch (error) {
@@ -250,6 +262,7 @@ documentButton.addEventListener('click', async () => {
     pantryInput.value = [pantryInput.value.trim(), result.items.join(', ')].filter(Boolean).join(', ');
     pantryQuantity.value = '';
     pantryUnit.value = '';
+    pantryPreparation.value = 'unknown';
     pantryInput.focus();
     documentStatus.textContent = `${result.source === 'mock' ? 'Demo items' : 'Recognized items'} added to the text box. Review and select Add groceries.`;
   } catch (error) {
@@ -302,6 +315,7 @@ localReceiptButton.addEventListener('click', async () => {
     pantryInput.value = [pantryInput.value.trim(), items.join(', ')].filter(Boolean).join(', ');
     pantryQuantity.value = '';
     pantryUnit.value = '';
+    pantryPreparation.value = 'unknown';
     pantryInput.focus();
     receiptStatus.textContent = `${items.length} food items added to the text box. Check them against the receipt, then select Add groceries. Unrecognized foods may be in the text below.`;
   } catch (error) {
@@ -330,6 +344,7 @@ photoButton.addEventListener('click', async () => {
     pantryInput.value = [pantryInput.value.trim(), result.items.join(', ')].filter(Boolean).join(', ');
     pantryQuantity.value = '';
     pantryUnit.value = '';
+    pantryPreparation.value = 'unknown';
     pantryInput.focus();
     photoStatus.textContent = `${result.source === 'mock' ? 'Demo items' : 'Recognized items'} added to the text box. Review and select Add groceries.`;
   } catch (error) {

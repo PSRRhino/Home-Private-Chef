@@ -71,7 +71,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .pantry-edit{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
 .pantry-edit[hidden]{display:none}
 .pantry-edit input{width:90px}
-.pantry-edit select{width:80px}
+.pantry-edit select{width:120px}
 .pantry-empty{color:#71816d;font-size:13px;margin:4px 0}
 .ideas-heading{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #d5ddcf;padding-top:22px;margin-bottom:14px}
 .ideas-heading h3{font-family:'DM Serif Display',Georgia,serif;font-size:25px;font-weight:400;margin:0}

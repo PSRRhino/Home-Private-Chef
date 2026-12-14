@@ -1,7 +1,9 @@
 const PantryModel = (() => {
   const OLD_KEY = 'home-private-chef.pantry.v1';
-  const KEY = 'home-private-chef.pantry.v2';
+  const QUANTITY_KEY = 'home-private-chef.pantry.v2';
+  const KEY = 'home-private-chef.pantry.v3';
   const units = new Set(['g', 'kg', 'ml', 'l', 'pieces']);
+  const preparations = new Set(['unknown', 'unprepared', 'cooked']);
   const aliases = {
     tomatoes: 'tomato', carrots: 'carrot', lentils: 'lentil', chickpeas: 'chickpea', eggs: 'egg', potatoes: 'potato', onions: 'onion',
     cloves: 'garlic', 'garlic cloves': 'garlic', 'red lentils': 'lentil', 'split red lentils': 'lentil',
@@ -37,23 +39,25 @@ const PantryModel = (() => {
     const output = [];
     for (const raw of data) {
       const name = normalizeName(typeof raw === 'string' ? raw : raw?.name);
-      if (!name || seen.has(name)) continue;
+      const preparation = preparations.has(raw?.preparation) ? raw.preparation : 'unknown';
+      const identity = `${name}\u0000${preparation}`;
+      if (!name || seen.has(identity)) continue;
       let quantity = null;
       let unit = '';
       if (raw && typeof raw === 'object' && raw.quantity !== null && raw.quantity !== undefined) {
         try { quantity = validQuantity(raw.quantity, raw.unit); unit = raw.unit; }
         catch { continue; }
       }
-      seen.add(name);
-      output.push({ name, quantity, unit });
+      seen.add(identity);
+      output.push({ name, quantity, unit, preparation });
     }
     return output;
   }
 
   function load(storage) {
     try {
-      const current = storage.getItem(KEY);
-      const data = JSON.parse(current ?? storage.getItem(OLD_KEY) ?? '[]');
+      const current = storage.getItem(KEY) ?? storage.getItem(QUANTITY_KEY) ?? storage.getItem(OLD_KEY);
+      const data = JSON.parse(current ?? '[]');
       return Array.isArray(data) ? normalizeRecords(data) : [];
     } catch { return []; }
   }
@@ -66,21 +70,28 @@ const PantryModel = (() => {
     } catch { return false; }
   }
 
-  function addNames(items, names, quantity = null, unit = '') {
+  function addNames(items, names, quantity = null, unit = '', preparation = 'unknown') {
+    if (!preparations.has(preparation)) throw new Error('Choose a valid preparation state.');
     const next = items.map(item => ({ ...item }));
     for (const rawName of names) {
       const name = normalizeName(rawName);
       if (!name) continue;
-      const existing = next.find(item => item.name === name);
+      const existing = next.find(item => item.name === name && item.preparation === preparation);
       if (existing) {
         if (quantity !== null) { existing.quantity = quantity; existing.unit = unit; }
-      } else next.push({ name, quantity, unit });
+      } else next.push({ name, quantity, unit, preparation });
     }
     return next;
   }
 
-  function setAmount(items, name, quantity, unit) {
-    return items.map(item => item.name === name ? { ...item, quantity, unit } : { ...item });
+  function setAmount(items, name, preparation, quantity, unit) {
+    return items.map(item => item.name === name && item.preparation === preparation ? { ...item, quantity, unit } : { ...item });
+  }
+
+  function setPreparation(items, name, from, to) {
+    if (!preparations.has(to)) throw new Error('Choose a valid preparation state.');
+    if (from !== to && items.some(item => item.name === name && item.preparation === to)) throw new Error('This grocery and preparation state already exists. Edit its amount instead.');
+    return items.map(item => item.name === name && item.preparation === from ? { ...item, preparation: to } : { ...item });
   }
 
   function convertQuantity(quantity, from, to) {
@@ -90,7 +101,7 @@ const PantryModel = (() => {
     return family(from) === family(to) ? quantity * factors[from] / factors[to] : null;
   }
 
-  return { load, save, parseNames, normalizeName, validQuantity, addNames, setAmount, convertQuantity };
+  return { load, save, parseNames, normalizeName, validQuantity, addNames, setAmount, setPreparation, convertQuantity };
 })();
 
 if (typeof module !== 'undefined') module.exports = PantryModel;

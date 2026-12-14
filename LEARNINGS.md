@@ -86,3 +86,9 @@
 - **Decision:** Preserve multi-name text input for existing import flows. A quantity applies only when one grocery is entered; lists can be edited item by item. Zero means no available stock and does not feed current meal idea matching.
 - **Next experiment:** Add export/import backup on its own branch, then store meal preferences and connect online recipes.
 - **Checks:** Pantry model tests passed for v1 migration, unknown/zero amounts, input validation, incompatible units, save failure, and reload. A DOM fixture passed for adding, editing, zero stock, multi-name entry, and rejecting a negative amount. JavaScript syntax checks passed. A reviewer found that a single imported item could inherit an unfinished amount; import handlers now clear those fields. Live browser interaction remains unverified. Automatic approval review blocked a local server smoke test that would start and stop a test process.
+
+## 2026-12-13 — Pantry preparation state
+
+- **Capability:** The same food can be recorded separately as unprepared or cooked/prepared, so a correction like “that chicken is already cooked” does not overwrite raw stock.
+- **Decision:** Existing quantity records migrate to state unknown. Import flows also use unknown state until reviewed.
+- **Check:** Model tests cover migration, separate stock records, and collision prevention. The pantry UI fixture covers add/edit with the new state field.
