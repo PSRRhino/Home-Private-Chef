@@ -1,12 +1,26 @@
 # Home Private Chef
 
-A browser application for tracking grocery quantities, planning home meals, and preparing a grocery list. The next feature branches will add online high protein recipe suggestions from pantry stock, then calculate shopping needs from selected meal prep recipes.
+A browser application for tracking grocery quantities, finding online high protein recipes from pantry stock, planning home meals, and preparing a grocery list. The next feature branch will calculate shopping needs from selected online meal prep recipes.
 
 ## Try it
 
 Open `index.html` in a current desktop or mobile browser. Enter one grocery name, its available amount, a unit, and whether it is **as bought** or **cooked/prepared** under **Cook from your kitchen**, then select **Add groceries**. The same food can have separate raw and cooked amounts. Use **Edit** beside a saved item to change its amount or state, including zero. If you enter several comma-separated names at once, they are saved with **amount unknown** until you edit them. Existing pantry entries retain their amounts but show **state unknown** until you review them. A zero amount is excluded from current meal idea matching. Select **Try a sample week** to see a filled plan, or **Add a meal** to create your own. Use the arrows to change weeks. The grocery list below the plan combines ingredients for the selected week. Tick off items as you shop, or select **Print list**. Add prep tasks below the grocery list, optionally tying each task to a planned meal. Data is saved in that browser's local storage.
 
-Under **Your meal preferences**, edit preferred cuisines, foods to avoid, minimum protein per serving, default servings, and office-lunch preference. These settings are saved in this browser. The older basic meal ideas do not use these settings; the online recipe feature will.
+Under **Your meal preferences**, edit preferred cuisines, foods to avoid, minimum protein per serving, default servings, and office-lunch preference. These settings are saved in this browser. Online recipe search uses the cuisine, exclusion, protein, and serving settings; the older basic meal ideas do not.
+
+## Online recipes from your pantry
+
+Online recipe search uses a separate [Spoonacular API key](https://spoonacular.com/food-api/console), not an OpenAI key. Store it only in the local server process environment. In a PowerShell terminal from this project folder:
+
+```powershell
+$env:SPOONACULAR_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'Spoonacular API key' -AsSecureString)).Password
+$env:ELECTRON_RUN_AS_NODE = '1'
+& "$env:LOCALAPPDATA\Programs\Microsoft VS Code\Code.exe" .\server.mjs
+```
+
+Open `http://127.0.0.1:8765/` and select **Find online recipes**. The app searches by pantry names and your cuisine, exclusion, and protein settings; it then checks recipe amounts against available stock. Each result shows ingredient needs, steps, estimated per-serving nutrition, and a link to the original source. Amount or preparation matches that cannot be verified are labeled for review. The office-lunch preference is saved but does not yet filter online results. Spoonacular's [free plan](https://spoonacular.com/food-api/pricing) has a daily quota. A missing key or exhausted quota is shown in the app. No recipe detail is saved in browser storage.
+
+To inspect the flow without a key, run the server with `--mock`. The app labels its synthetic results as a demo; they are not internet recipes.
 
 ## Voice, document, and photo input
 
@@ -34,8 +48,8 @@ To try recognition and suggestions without an API key or paid calls, start the s
 
 ## Current status
 
-- **Real:** saved meal preferences; quantity-aware pantry input with separate unprepared and cooked stock; local meal idea matching; weekly planning, meal creation and removal, combined grocery list, shopping checkboxes, print view, prep task checklist, sample meals, and browser storage. Existing OCR controls remain in the app, but OCR is paused in the new build sequence. Voice recording, document extraction, AI photo extraction, and AI meal suggestions are implemented but have only been tested with mock service responses. Online Spoonacular recipes and nutrition are planned, not implemented on this branch.
-- **Limits:** Current meal ideas still match ingredient names; quantity-aware recipe matching, preferences, steps, and nutrition come in later branches. A name match does not prove that the correct raw or cooked form is available. Receipt OCR recognizes text and matches a conservative food vocabulary; unfamiliar products may be missed, and photo quality affects results. Its OCR code and language data come from third-party CDNs, so internet access is needed on first use, but the photo stays in the browser. Data stays in one browser profile and is lost if that profile's site data is cleared. There is no account or sync. The built-in catalog is small. Grocery ingredients must match after case and surrounding spaces are removed to combine; different units stay separate. A voice recording is sent to OpenAI when you stop; a document or AI photo is sent only after you select its **Read** button; pantry names are sent only when you select **Ask chef for more ideas**. No employer or customer data is needed.
+- **Real:** saved meal preferences; quantity-aware pantry input with separate unprepared and cooked stock; local meal idea matching; weekly planning, meal creation and removal, combined grocery list, shopping checkboxes, print view, prep task checklist, sample meals, and browser storage. Online Spoonacular recipe search is implemented with mock and provider-response tests, but has not been exercised with a real key. Existing OCR controls remain in the app, but OCR is paused in the new build sequence. Voice recording, document extraction, AI photo extraction, and AI meal suggestions have only been tested with mock service responses.
+- **Limits:** The older basic meal ideas still match ingredient names only. Online ingredient names and units may differ from your pantry; the app marks uncertain comparisons for review. Nutrition values come from the provider and are estimates. Recipe exclusion screening is a preference aid, not an allergy guarantee. The office-lunch preference is not yet applied. Receipt OCR recognizes text and matches a conservative food vocabulary; unfamiliar products may be missed, and photo quality affects results. Its OCR code and language data come from third-party CDNs, so internet access is needed on first use, but the photo stays in the browser. Data stays in one browser profile and is lost if that profile's site data is cleared. There is no account or sync. A voice recording is sent to OpenAI when you stop; a document or AI photo is sent only after you select its **Read** button; pantry names are sent only when you select **Ask chef for more ideas**. No employer or customer data is needed.
 
 ## Verified result
 

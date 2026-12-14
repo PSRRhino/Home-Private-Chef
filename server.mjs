@@ -2,10 +2,12 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { createRecipeService } from './recipe-service.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.CHEF_PORT || 8765);
 const mock = process.argv.includes('--mock');
+const recipeService = createRecipeService({ mock });
 const origin = `http://127.0.0.1:${port}`;
 const staticFiles = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
@@ -16,7 +18,8 @@ const staticFiles = new Map([
   ['/receipt-ocr.js', ['receipt-ocr.js', 'text/javascript; charset=utf-8']],
   ['/pantry-model.js', ['pantry-model.js', 'text/javascript; charset=utf-8']],
   ['/preferences-model.js', ['preferences-model.js', 'text/javascript; charset=utf-8']],
-  ['/preferences.js', ['preferences.js', 'text/javascript; charset=utf-8']]
+  ['/preferences.js', ['preferences.js', 'text/javascript; charset=utf-8']],
+  ['/recipes.js', ['recipes.js', 'text/javascript; charset=utf-8']]
 ]);
 
 function sendJson(response, code, data) {
@@ -187,7 +190,7 @@ const server = createServer(async (request, response) => {
   try {
     const path = new URL(request.url, origin).pathname;
     if (request.method === 'GET') {
-      if (path === '/api/status') return sendJson(response, 200, { mode: mock ? 'mock' : process.env.OPENAI_API_KEY?.trim() ? 'ready' : 'key-missing' });
+      if (path === '/api/status') return sendJson(response, 200, { mode: mock ? 'mock' : process.env.OPENAI_API_KEY?.trim() ? 'ready' : 'key-missing', recipeMode: mock ? 'mock' : process.env.SPOONACULAR_API_KEY?.trim() ? 'ready' : 'key-missing' });
       const file = staticFiles.get(path);
       if (!file) return sendJson(response, 404, { error: 'Not found.' });
       const bytes = await readFile(join(root, file[0]));
@@ -196,6 +199,7 @@ const server = createServer(async (request, response) => {
     }
     if (request.method !== 'POST') return sendJson(response, 405, { error: 'Method not allowed.' });
     if (request.headers.origin && request.headers.origin !== origin) return sendJson(response, 403, { error: 'This request must come from the local app.' });
+    if (path === '/api/recipes/search') return sendJson(response, 200, await recipeService.search(await readJson(request)));
     if (path === '/api/transcribe') return sendJson(response, 200, await transcribeAudio(await readJson(request)));
     if (path === '/api/extract-document') return sendJson(response, 200, await extractDocument(await readJson(request)));
     if (path === '/api/extract-image') return sendJson(response, 200, await extractImage(await readJson(request)));

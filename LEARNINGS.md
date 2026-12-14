@@ -98,3 +98,9 @@
 - **Capability:** Save cuisines, avoided foods, minimum protein per serving, servings, and office-lunch preference locally.
 - **Decision:** Default to Indian, Asian, and fusion; avoid fish, beef, pork, and lemongrass. Settings remain editable and are explicitly marked as not yet applied to old basic ideas.
 - **Check:** Model and form fixture tests passed for defaults, validation, and persistence. Live browser interaction remains unverified.
+
+## 2026-12-14 — Online recipe suggestions
+
+- **Capability:** Search Spoonacular from pantry names and saved preferences, then show steps, ingredients, source, estimated nutrition, and stock status without saving provider recipe details.
+- **Decision:** Keep the API key in the local server environment and use the `x-api-key` header. Reject recipes without steps, full macro values, or the desired protein minimum; screen excluded foods in ingredients and flag uncertain pantry comparisons.
+- **Checks:** Mock HTTP search returned a synthetic labeled recipe; the new static script returned HTTP 200. Model and provider-response tests passed, including excluded food, missing key, and quota handling. No real Spoonacular call or browser click-through was run.

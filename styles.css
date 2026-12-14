@@ -79,6 +79,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .pantry-panel .preferences-check{display:flex;align-items:center;gap:8px;font-weight:400;margin:12px 0}
 .preferences-form .button{padding:7px 10px}
 .preferences-form p{font-size:12px;color:#60725e;min-height:1em}
+.online-recipes{border-top:1px solid #d5ddcf;padding:18px 0 24px}
+.online-recipes .ideas-heading{border-top:0;padding-top:0}
+.online-recipes #recipe-status{font-size:12px;color:#60725e}
+.online-recipe-card{line-height:1.55}
+.online-recipe-card h5{font-size:13px;margin:12px 0 5px}
+.online-recipe-card ul,.online-recipe-card ol{padding-left:20px;margin:5px 0 10px}
+.online-recipe-card li{font-size:12px;margin:4px 0}
+.online-recipe-card .recipe-source{display:block;color:#355f43;font-size:12px;margin:8px 0}
+.online-recipe-card .recipe-short,.online-recipe-card .recipe-missing{color:#8b4e2f}
+.online-recipe-card .recipe-check{color:#805f23}
 .pantry-empty{color:#71816d;font-size:13px;margin:4px 0}
 .ideas-heading{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #d5ddcf;padding-top:22px;margin-bottom:14px}
 .ideas-heading h3{font-family:'DM Serif Display',Georgia,serif;font-size:25px;font-weight:400;margin:0}

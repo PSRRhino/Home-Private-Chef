@@ -32,6 +32,7 @@ function listedPantryNames() {
 function savePantry(next) {
   if (PantryModel.save(localStorage, next)) {
     pantry = next;
+    if (typeof Event !== 'undefined') document.dispatchEvent(new Event('pantry-changed'));
     return true;
   }
   return false;

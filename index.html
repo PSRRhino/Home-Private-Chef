@@ -12,6 +12,7 @@
     <script src="preferences-model.js" defer></script>
     <script src="preferences.js" defer></script>
     <script src="pantry.js" defer></script>
+    <script src="recipes.js" defer></script>
   </head>
   <body>
     <div class="app-shell">
@@ -42,6 +43,7 @@
             <div class="pantry-file-tool"><button id="read-receipt-local" class="button button-quiet" type="button">Read selected receipt locally</button><span id="receipt-status" role="status">Works with the JPG photo picker above. No API key; OCR downloads once from the internet. The photo stays in this browser.</span><details id="receipt-raw" hidden><summary>Show recognized receipt text</summary><pre id="receipt-raw-text"></pre></details></div>
             <div id="pantry-items" class="pantry-items" aria-live="polite"></div>
             <form id="preferences-form" class="preferences-form"><h3>Your meal preferences</h3><div class="preferences-grid"><label>Preferred cuisines<input name="cuisines" type="text" placeholder="Indian, Asian, Fusion" required></label><label>Foods to avoid<input name="excluded" type="text" placeholder="fish, beef, pork, lemongrass"></label><label>Minimum protein per serving (g)<input name="minProtein" type="number" min="0" max="100" step="1" required></label><label>Default servings<input name="servings" type="number" min="1" max="12" step="1" required></label></div><label class="preferences-check"><input name="officeLunches" type="checkbox"> Prefer office-friendly lunches</label><button class="button button-quiet" type="submit">Save preferences</button><p id="preferences-status" role="status"></p></form>
+            <section class="online-recipes" aria-labelledby="online-recipes-title"><div class="ideas-heading"><h3 id="online-recipes-title">Recipes from your groceries</h3><button id="find-online-recipes" class="button button-primary" type="button" disabled>Find online recipes</button></div><p id="recipe-status" role="status">Checking recipe service…</p><div id="online-recipe-results" class="meal-ideas" aria-live="polite"></div></section>
             <div class="ideas-heading"><h3>Meal ideas for your ingredients</h3><div><span id="idea-count"></span><button id="ask-chef" class="button button-primary" type="button">Ask chef for more ideas</button></div></div>
             <div id="meal-ideas" class="meal-ideas" aria-live="polite"></div>
             <p id="ai-status" class="ai-status" role="status"></p><div id="ai-ideas" class="meal-ideas" aria-live="polite"></div>
