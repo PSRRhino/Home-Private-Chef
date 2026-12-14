@@ -72,6 +72,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .pantry-edit[hidden]{display:none}
 .pantry-edit input{width:90px}
 .pantry-edit select{width:120px}
+.preferences-form{border-top:1px solid #d5ddcf;padding:18px 0;margin:0 0 18px}
+.preferences-form h3{font-family:'DM Serif Display',Georgia,serif;font-size:23px;font-weight:400;margin:0 0 10px}
+.preferences-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.preferences-grid input{display:block;width:100%;margin-top:5px;border:1px solid #d5ddcf;border-radius:6px;padding:8px;background:#fff;color:#23372b;font:inherit;font-size:12px}
+.pantry-panel .preferences-check{display:flex;align-items:center;gap:8px;font-weight:400;margin:12px 0}
+.preferences-form .button{padding:7px 10px}
+.preferences-form p{font-size:12px;color:#60725e;min-height:1em}
 .pantry-empty{color:#71816d;font-size:13px;margin:4px 0}
 .ideas-heading{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #d5ddcf;padding-top:22px;margin-bottom:14px}
 .ideas-heading h3{font-family:'DM Serif Display',Georgia,serif;font-size:25px;font-weight:400;margin:0}
@@ -180,7 +187,7 @@ form input::placeholder{color:#aab2a6}
 .week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .day-card{min-height:190px}
 }
-@media(max-width:650px){.shopping-items,.meal-ideas{grid-template-columns:1fr}.shopping .section-heading{align-items:start}.shopping-panel,.prep-panel,.pantry-panel{padding:18px}.prep-panel form{grid-template-columns:1fr}.prep-panel form .button{width:100%}.pantry-entry,.pantry-tools{flex-direction:column;align-items:stretch}.pantry-entry textarea,.pantry-entry .button{width:100%}.ideas-heading{align-items:start;gap:10px;flex-direction:column}}
+@media(max-width:650px){.shopping-items,.meal-ideas{grid-template-columns:1fr}.shopping .section-heading{align-items:start}.shopping-panel,.prep-panel,.pantry-panel{padding:18px}.prep-panel form{grid-template-columns:1fr}.prep-panel form .button{width:100%}.pantry-entry,.pantry-tools{flex-direction:column;align-items:stretch}.pantry-entry textarea,.pantry-entry .button{width:100%}.preferences-grid{grid-template-columns:1fr}.ideas-heading{align-items:start;gap:10px;flex-direction:column}}
 @media(max-width:390px){.week-grid{grid-template-columns:1fr}
 .form-grid{grid-template-columns:1fr}
 .ingredient-row{grid-template-columns:55px 70px 1fr 22px}

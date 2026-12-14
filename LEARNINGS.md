@@ -92,3 +92,9 @@
 - **Capability:** The same food can be recorded separately as unprepared or cooked/prepared, so a correction like “that chicken is already cooked” does not overwrite raw stock.
 - **Decision:** Existing quantity records migrate to state unknown. Import flows also use unknown state until reviewed.
 - **Check:** Model tests cover migration, separate stock records, and collision prevention. The pantry UI fixture covers add/edit with the new state field.
+
+## 2026-12-14 — Meal preferences
+
+- **Capability:** Save cuisines, avoided foods, minimum protein per serving, servings, and office-lunch preference locally.
+- **Decision:** Default to Indian, Asian, and fusion; avoid fish, beef, pork, and lemongrass. Settings remain editable and are explicitly marked as not yet applied to old basic ideas.
+- **Check:** Model and form fixture tests passed for defaults, validation, and persistence. Live browser interaction remains unverified.
