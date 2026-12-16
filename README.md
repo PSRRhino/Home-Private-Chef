@@ -48,6 +48,10 @@ Select **Ask chef for more ideas** to request three new meal ideas from saved pa
 
 To try recognition and suggestions without an API key or paid calls, start the server with `node server.mjs --mock`. Mock results are synthetic and labeled in the app.
 
+## Development, evaluation, and UI conventions
+
+The project follows [project-specific agent guidance](AGENTS.md), the [L2 scope and permissions](PROJECT_BRIEF.md#current-governance-classification--l2-connected-application), and [acceptance evaluation](EVALUATION.md). Future UI work follows [Bootstrap-aligned conventions](UI_GUIDELINES.md) while retaining the existing custom HTML/CSS; Bootstrap is not installed. Global toolkit skills are optional runtime resources, not automatically loaded by this repository.
+
 ## Current status
 
 - **Real:** saved meal preferences; quantity-aware pantry input with separate unprepared and cooked stock; local meal idea matching; weekly planning, meal creation and removal, pantry-adjusted grocery calculation, combined manual grocery checklist, print view, prep task checklist, sample meals, and browser storage. Online Spoonacular recipe search and recipe-to-plan grocery calculation are implemented with mock and provider-response tests, but have not been exercised with a real key. Existing OCR controls remain in the app, but OCR is paused in the new build sequence. Voice recording, document extraction, AI photo extraction, and AI meal suggestions have only been tested with mock service responses.
