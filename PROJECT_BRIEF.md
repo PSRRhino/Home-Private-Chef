@@ -33,3 +33,17 @@
 **Eighth slice:** On `feature/ai-meal-suggestions`, request three fresh ideas from saved pantry names. Compute which suggested ingredients are on hand in the local service, show missing items, and never save an idea automatically.
 
 **Revised direction (2026-12-13):** Use a quantity-aware pantry and online Spoonacular recipes with ingredients, steps, and per-serving nutrition. Prefer Indian, Asian, and fusion; avoid fish, beef, and pork. Support both directions: pantry to recipes and chosen meal prep recipes to shopping deficits. Pause OCR work. See the approved design under `docs/superpowers/specs/` for the branch sequence.
+
+## Current governance classification — L2 connected application
+
+This current scope is broader than the first local-only slice described above. It uses a local Node HTTP service to access Spoonacular and optional OpenAI API endpoints, handles user-entered household meal and pantry information, and uses browser localStorage. Treat it as **L2** under the [AI-native-toolkit governance policy](https://github.com/PSRRhino/AI-native-toolkit/blob/main/governance/GOVERNANCE.md); this is a project risk classification, not a production security certification.
+
+- **Purpose / acceptance:** Users should be able to manage stock, select suitable recipes and calculate shopping requirements. The ongoing acceptance checks are defined in [EVALUATION.md](EVALUATION.md).
+- **Data:** Use synthetic examples in development. Pantry/meal/preference data remain in browser storage, while API requests transmit only the data disclosed to the user. Do not use employer/customer information or commit personal receipts, secrets or API keys.
+- **Tools and permissions:** Browser and localhost Node server; Spoonacular for recipe search/details and optional OpenAI for voice/document/image/suggestion features. Store both service keys only in the server process environment and grant minimum necessary access.
+- **External effects:** API calls can consume quotas or incur charges. Use `--mock` and local fixtures for development; obtain approval before real/paid calls, changes to remote repositories, publication or deployment.
+- **Verification / recovery:** Validate with mock and error-path tests; mark live calls and browser journeys Not run until actually checked. Preserve existing local data during modifications. Export/import backup is planned but **not yet implemented**, so browser storage must not be treated as durable recovery.
+
+## UI design conventions
+
+Follow [UI_GUIDELINES.md](UI_GUIDELINES.md): Bootstrap-inspired mobile-first grid, spacing, form controls and accessibility, implemented with existing lightweight CSS until a separate Bootstrap framework adoption is explicitly approved. This sets design rules but does not assert that Bootstrap has been installed.
