@@ -9,6 +9,7 @@ class Element {
   append(...nodes) { this.children.push(...nodes); }
   replaceChildren(...nodes) { this.children = nodes; }
   addEventListener(type, handler) { this.listeners[type] = handler; }
+  setAttribute() {}
 }
 const elements = new Map();
 const document = {

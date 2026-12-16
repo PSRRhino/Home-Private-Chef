@@ -69,7 +69,21 @@ const RecipeModel = (() => {
     };
   }
 
-  return { normalizeRecipe, canonicalName };
+  function shoppingRecipe(raw) {
+    if (!raw || !Number.isInteger(raw.id) || !Array.isArray(raw.extendedIngredients) || !raw.extendedIngredients.length || !Number.isFinite(Number(raw.servings)) || Number(raw.servings) <= 0) return null;
+    const ingredients = raw.extendedIngredients.map(item => {
+      const name = canonicalName(item.name || item.originalName);
+      const metric = item.measures?.metric;
+      const amount = Number(metric?.amount ?? item.amount);
+      const unit = unitNames[String(metric?.unitShort || item.unit || '').toLowerCase()] || String(metric?.unitShort || item.unit || '').toLowerCase();
+      const state = /\b(?:cooked|grilled|roasted|leftover)\b/i.test(`${item.original || ''} ${item.originalName || ''} ${item.name || ''}`) ? 'cooked' : 'unprepared';
+      return { name, quantity: amount, unit, state };
+    });
+    if (ingredients.some(item => !item.name || !Number.isFinite(item.quantity) || item.quantity <= 0)) return null;
+    return { id: raw.id, servings: Number(raw.servings), ingredients };
+  }
+
+  return { normalizeRecipe, shoppingRecipe, canonicalName };
 })();
 
 if (typeof module !== 'undefined') module.exports = RecipeModel;

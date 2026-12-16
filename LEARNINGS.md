@@ -104,3 +104,9 @@
 - **Capability:** Search Spoonacular from pantry names and saved preferences, then show steps, ingredients, source, estimated nutrition, and stock status without saving provider recipe details.
 - **Decision:** Keep the API key in the local server environment and use the `x-api-key` header. Reject recipes without steps, full macro values, or the desired protein minimum; screen excluded foods in ingredients and flag uncertain pantry comparisons.
 - **Checks:** Mock HTTP search returned a synthetic labeled recipe; the new static script returned HTTP 200. Model and provider-response tests passed, including excluded food, missing key, and quota handling. No real Spoonacular call or browser click-through was run.
+
+## 2026-12-14 — Recipe-to-plan grocery calculation
+
+- Tested the synthetic recipe detail route and a simulated Spoonacular detail response with a server-side key header. No real Spoonacular request was made because a key is not configured.
+- The calculation test covers repeated planned servings, combining manual and online recipe ingredients, g/kg conversion, pantry deduction, and a cooked-versus-unprepared review case.
+- Recipe details and calculated shopping amounts are kept in memory only. Saved plans contain the provider recipe ID, title, image URL, and the user's date, meal slot, and servings.

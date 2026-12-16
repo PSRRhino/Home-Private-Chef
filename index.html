@@ -9,6 +9,8 @@
     <script src="app.js" defer></script>
     <script src="receipt-ocr.js" defer></script>
     <script src="pantry-model.js" defer></script>
+    <script src="recipe-model.js" defer></script>
+    <script src="shopping-model.js" defer></script>
     <script src="preferences-model.js" defer></script>
     <script src="preferences.js" defer></script>
     <script src="pantry.js" defer></script>
@@ -61,7 +63,7 @@
 
         <section class="shopping" aria-labelledby="shopping-title">
           <div class="section-heading"><div><p class="eyebrow">02 / THE SHOP</p><h2 id="shopping-title">Your grocery list</h2><p id="shopping-week" class="section-copy"></p></div><button id="print-list" class="button button-quiet" type="button">Print list ↗</button></div>
-          <div class="shopping-panel"><div class="shopping-summary"><span id="shopping-count">0 items</span><span id="shopping-progress">0 picked up</span></div><div id="shopping-items" class="shopping-items" aria-live="polite"></div><p id="missing-ingredients" class="missing-ingredients"></p></div>
+          <div class="shopping-panel"><h3>Pantry-adjusted list</h3><button id="calculate-shopping" class="button button-primary" type="button">Calculate what to buy</button><p id="calculated-shopping-status" role="status">Uses this week's planned meals and current pantry amounts.</p><div id="calculated-shopping-items" class="shopping-items" aria-live="polite"></div><h3>Full ingredients from manual meals</h3><div class="shopping-summary"><span id="shopping-count">0 items</span><span id="shopping-progress">0 picked up</span></div><div id="shopping-items" class="shopping-items" aria-live="polite"></div><p id="missing-ingredients" class="missing-ingredients"></p></div>
         </section>
         <section class="prep" aria-labelledby="prep-title">
           <div class="section-heading"><div><p class="eyebrow">03 / THE PREP</p><h2 id="prep-title">Get ahead of the week</h2><p class="section-copy">Write the jobs you can do ahead of time, then tick them off.</p></div></div>

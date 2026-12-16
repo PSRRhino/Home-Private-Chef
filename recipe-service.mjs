@@ -32,6 +32,30 @@ function cleanInventory(raw) {
 }
 
 export function createRecipeService({ mock = false, key = process.env.SPOONACULAR_API_KEY, fetcher = fetch } = {}) {
+  async function details(payload) {
+    const ids = payload?.ids;
+    if (!Array.isArray(ids) || !ids.length || ids.length > 8 || ids.some(id => !Number.isSafeInteger(id) || id <= 0)) throw new Error('Choose between 1 and 8 valid online recipes.');
+    if (!mock && !key?.trim()) throw Object.assign(new Error('Set SPOONACULAR_API_KEY in the local server environment to calculate online recipe groceries.'), { status: 503 });
+    const recipes = [];
+    for (const id of [...new Set(ids)]) {
+      let raw;
+      if (mock) {
+        if (id !== demoRecipe.id) throw new Error('That demo recipe is unavailable.');
+        raw = demoRecipe;
+      } else {
+        const url = new URL(`https://api.spoonacular.com/recipes/${id}/information`);
+        url.searchParams.set('includeNutrition', 'false');
+        const response = await fetcher(url, { headers: { 'x-api-key': key }, signal: AbortSignal.timeout(30_000) });
+        if (response.status === 402 || response.status === 429) throw Object.assign(new Error('Recipe service quota or rate limit reached. Try again later.'), { status: 429 });
+        if (!response.ok) throw Object.assign(new Error(`Recipe service returned HTTP ${response.status}.`), { status: 502 });
+        raw = await response.json();
+      }
+      const recipe = RecipeModel.shoppingRecipe(raw);
+      if (!recipe || recipe.id !== id) throw new Error(`Recipe ${id} has incomplete ingredient amounts.`);
+      recipes.push(recipe);
+    }
+    return { source: mock ? 'mock' : 'spoonacular', recipes };
+  }
   async function search(payload) {
     const inventory = cleanInventory(payload?.inventory);
     const preferences = PreferencesModel.validate(payload?.preferences);
@@ -67,5 +91,5 @@ export function createRecipeService({ mock = false, key = process.env.SPOONACULA
     return { source: mock ? 'mock' : 'spoonacular', recipes };
   }
 
-  return { search };
+  return { search, details };
 }

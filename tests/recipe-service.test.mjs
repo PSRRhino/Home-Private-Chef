@@ -7,6 +7,8 @@ const mock = createRecipeService({ mock: true });
 const demo = await mock.search({ inventory, preferences });
 assert.equal(demo.source, 'mock');
 assert(demo.recipes.length > 0);
+const demoDetails = await mock.details({ ids: [900001] });
+assert.equal(demoDetails.recipes[0].ingredients[0].quantity, 400);
 
 let requested;
 const provider = createRecipeService({ key: 'test-key', fetcher: async (url, options) => {
@@ -32,6 +34,15 @@ const live = createRecipeService({ key: 'test-key', fetcher: async () => ({ ok: 
 const liveResult = await live.search({ inventory, preferences });
 assert.equal(liveResult.source, 'spoonacular');
 assert.deepEqual(liveResult.recipes.map(recipe => recipe.id), [501]);
+let detailsUrl;
+const detailService = createRecipeService({ key: 'test-key', fetcher: async (url, options) => {
+  detailsUrl = String(url);
+  assert.equal(options.headers['x-api-key'], 'test-key');
+  return { ok: true, json: async () => sample };
+} });
+assert.equal((await detailService.details({ ids: [501] })).recipes[0].ingredients[0].quantity, 400);
+assert.match(detailsUrl, /\/recipes\/501\/information/);
+await assert.rejects(() => detailService.details({ ids: [0] }), /valid online recipes/);
 await assert.rejects(() => createRecipeService({}).search({ inventory, preferences }), /SPOONACULAR_API_KEY/);
 await assert.rejects(() => createRecipeService({ key: 'test-key', fetcher: async () => ({ ok: false, status: 402 }) }).search({ inventory, preferences }), /quota/);
 console.log('Recipe service: mock, server-side key, filters, and missing-key error passed.');

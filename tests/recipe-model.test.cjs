@@ -22,6 +22,8 @@ const stock = [
 ];
 const prefs = { excluded: ['fish', 'beef', 'pork', 'lemongrass'], minProtein: 30, servings: 2 };
 const result = RecipeModel.normalizeRecipe(provider, stock, prefs);
+assert.equal(RecipeModel.shoppingRecipe(provider).ingredients[0].quantity, 400);
+assert.equal(RecipeModel.shoppingRecipe({ ...provider, extendedIngredients: [{ name: 'rice' }] }), null);
 assert.equal(result.nutrition.protein, 42);
 assert.equal(result.ingredients[0].status, 'short');
 assert.equal(result.ingredients[0].shortage, 100);

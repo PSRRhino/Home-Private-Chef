@@ -4,6 +4,7 @@ const PREP_KEY = 'home-private-chef.prep.v1';
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const today = new Date();
 const state = { weekStart: startOfWeek(today), meals: loadMeals(), checked: loadChecked(), prepTasks: loadPrepTasks() };
+let calculationVersion = 0;
 
 const grid = document.querySelector('#week-grid');
 const weekLabel = document.querySelector('#week-label');
@@ -115,6 +116,12 @@ function makeElement(tag, className, value) {
 }
 
 function render() {
+  calculationVersion += 1;
+  const calculated = document.querySelector('#calculated-shopping-items');
+  if (calculated) {
+    calculated.replaceChildren();
+    document.querySelector('#calculated-shopping-status').textContent = 'Calculate for the current plan and pantry amounts.';
+  }
   formatWeek();
   grid.replaceChildren();
   DAYS.forEach((name, index) => {
@@ -131,7 +138,7 @@ function render() {
       const card = makeElement('div', 'meal');
       card.append(makeElement('div', 'meal-slot', meal.slot), makeElement('div', 'meal-title', meal.title));
       const count = meal.ingredients.length;
-      card.append(makeElement('div', 'meal-meta', `${meal.servings} serving${meal.servings === 1 ? '' : 's'} · ${count} ingredient${count === 1 ? '' : 's'}`));
+      card.append(makeElement('div', 'meal-meta', meal.recipeId ? `${meal.servings} serving${meal.servings === 1 ? '' : 's'} · Online recipe` : `${meal.servings} serving${meal.servings === 1 ? '' : 's'} · ${count} ingredient${count === 1 ? '' : 's'}`));
       const remove = makeElement('button', 'meal-remove', 'Remove meal');
       remove.type = 'button';
       remove.setAttribute('aria-label', `Remove ${meal.title} from ${name}`);
@@ -210,7 +217,7 @@ function renderShopping() {
     label.append(checkbox, makeElement('span', 'shopping-name', item.name), makeElement('span', 'shopping-amount', `${formatQuantity(item.quantity)}${item.unit ? ` ${item.unit}` : ''}`));
     shoppingItems.append(label);
   }
-  const missing = meals.filter(meal => meal.ingredients.length === 0);
+  const missing = meals.filter(meal => !meal.recipeId && meal.ingredients.length === 0);
   missingIngredients.textContent = missing.length ? `${missing.length} planned meal${missing.length === 1 ? '' : 's'} ${missing.length === 1 ? 'has' : 'have'} no ingredients yet: ${missing.map(meal => meal.title).join(', ')}.` : '';
 }
 
@@ -337,6 +344,48 @@ document.querySelector('#load-sample').addEventListener('click', () => {
   else showStatus('This browser could not save your plan. Check its storage settings.');
 });
 document.querySelector('#print-list').addEventListener('click', () => window.print());
+document.addEventListener('plan-online-recipe', event => {
+  const chosen = event.detail;
+  if (!Number.isSafeInteger(chosen?.recipeId) || chosen.recipeId <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(chosen.date) || !['Breakfast', 'Lunch', 'Dinner'].includes(chosen.slot) || !Number.isInteger(chosen.servings) || chosen.servings < 1 || chosen.servings > 12) return;
+  const meal = { id: crypto.randomUUID(), date: chosen.date, slot: chosen.slot, title: String(chosen.title).slice(0, 120), servings: chosen.servings, ingredients: [], recipeId: chosen.recipeId, image: String(chosen.image || '').slice(0, 500) };
+  if (!saveMeals([...state.meals, meal])) { showStatus('This browser could not save your plan.'); return; }
+  state.weekStart = startOfWeek(new Date(`${chosen.date}T12:00:00`));
+  render();
+  showStatus(`${meal.title} added to your plan.`);
+});
+
+const calculatedButton = document.querySelector('#calculate-shopping');
+const calculatedStatus = document.querySelector('#calculated-shopping-status');
+const calculatedItems = document.querySelector('#calculated-shopping-items');
+calculatedButton.addEventListener('click', async () => {
+  const meals = weeklyMeals();
+  if (!meals.length) { calculatedStatus.textContent = 'Plan a meal first.'; calculatedItems.replaceChildren(); return; }
+  calculatedButton.disabled = true;
+  const version = calculationVersion;
+  calculatedStatus.textContent = 'Calculating grocery amounts…';
+  calculatedItems.replaceChildren();
+  try {
+    const ids = [...new Set(meals.filter(meal => meal.recipeId).map(meal => meal.recipeId))];
+    let recipes = [];
+    if (ids.length) {
+      const response = await fetch('/api/recipes/details', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not load recipe ingredients.');
+      recipes = result.recipes;
+    }
+    if (version !== calculationVersion) return;
+    const { items, unavailable } = ShoppingModel.calculate(meals, recipes, PantryModel.load(localStorage));
+    const buy = items.filter(item => item.status !== 'enough');
+    for (const item of buy) {
+      const amount = `${formatQuantity(item.shortage)} ${item.unit || 'units'}`;
+      const note = item.status === 'check' ? 'Check pantry amount or food state' : 'To buy';
+      calculatedItems.append(makeElement('div', 'shopping-item', `${item.name}: ${amount} · ${note}`));
+    }
+    calculatedStatus.textContent = unavailable.length ? `Could not load: ${unavailable.join(', ')}.` : buy.length ? `${buy.length} grocery item${buy.length === 1 ? '' : 's'} to buy or check. Calculated from current pantry stock.` : 'Your pantry covers every ingredient with known quantities.';
+  } catch (error) { calculatedStatus.textContent = error.message || 'Could not calculate groceries.'; }
+  finally { calculatedButton.disabled = false; }
+});
+document.addEventListener('pantry-changed', () => { calculationVersion += 1; calculatedItems.replaceChildren(); calculatedStatus.textContent = 'Pantry changed. Calculate again for current amounts.'; });
 prepForm.addEventListener('submit', event => {
   event.preventDefault();
   prepError.textContent = '';

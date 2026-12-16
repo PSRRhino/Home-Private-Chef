@@ -207,3 +207,6 @@ dialog form{padding:22px 18px}
 
 /* Preserve receipt line breaks while keeping long OCR lines within the panel. */
 #receipt-raw-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18rem; overflow: auto; }
+.recipe-plan-controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: 1rem; }
+.recipe-plan-controls input, .recipe-plan-controls select { max-width: 10rem; padding: .55rem; border: 1px solid #d5d9cd; border-radius: .5rem; background: white; }
+.recipe-plan-controls input[type="number"] { max-width: 5rem; }

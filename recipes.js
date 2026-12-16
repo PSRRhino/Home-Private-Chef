@@ -35,6 +35,31 @@ function showRecipes(recipes) {
     const steps = recipeElement('ol', 'recipe-steps');
     recipe.steps.forEach(step => steps.append(recipeElement('li', '', step)));
     card.append(steps);
+    const planControls = recipeElement('div', 'recipe-plan-controls');
+    const date = document.createElement('input');
+    date.type = 'date';
+    const now = new Date();
+    date.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    date.setAttribute('aria-label', `Plan date for ${recipe.title}`);
+    const slot = document.createElement('select');
+    slot.setAttribute('aria-label', `Meal slot for ${recipe.title}`);
+    for (const name of ['Breakfast', 'Lunch', 'Dinner']) {
+      const option = document.createElement('option'); option.value = name; option.textContent = name; slot.append(option);
+    }
+    slot.value = 'Dinner';
+    const servings = document.createElement('input');
+    servings.type = 'number'; servings.min = '1'; servings.max = '12'; servings.value = String(recipe.servings);
+    servings.setAttribute('aria-label', `Servings for ${recipe.title}`);
+    const add = recipeElement('button', 'button button-quiet', 'Add to plan');
+    add.type = 'button';
+    add.addEventListener('click', () => {
+      const count = Number(servings.value);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date.value) || !Number.isInteger(count) || count < 1 || count > 12) { recipeStatus.textContent = 'Choose a date and 1 to 12 servings.'; return; }
+      document.dispatchEvent(new CustomEvent('plan-online-recipe', { detail: { recipeId: recipe.id, title: recipe.title, image: recipe.image || '', date: date.value, slot: slot.value, servings: count } }));
+      recipeStatus.textContent = `${recipe.title} added to the plan for ${date.value}.`;
+    });
+    planControls.append(date, slot, servings, add);
+    card.append(planControls);
     recipeResults.append(card);
   }
 }
