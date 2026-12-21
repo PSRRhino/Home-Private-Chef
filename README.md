@@ -2,6 +2,10 @@
 
 A browser application for tracking grocery quantities, finding online high protein recipes from pantry stock, planning home meals, and preparing a grocery list. The next feature branch will calculate shopping needs from selected online meal prep recipes.
 
+## Development conventions
+
+This project uses the reusable [AI-native-toolkit](https://github.com/PSRRhino/AI-native-toolkit) as an optional source of global skills and governance (installed skills are independent of GitHub hosting). Read [AGENTS.md](AGENTS.md) for project-specific instructions, [Bootstrap-aligned UI guidelines](docs/UI_GUIDELINES.md) for responsive/accessibility conventions, and [EVALUATION.md](EVALUATION.md) for current acceptance status. **Bootstrap is a design reference, not a loaded CSS framework.**
+
 ## Try it
 
 Open `index.html` in a current desktop or mobile browser. Enter one grocery name, its available amount, a unit, and whether it is **as bought** or **cooked/prepared** under **Cook from your kitchen**, then select **Add groceries**. The same food can have separate raw and cooked amounts. Use **Edit** beside a saved item to change its amount or state, including zero. If you enter several comma-separated names at once, they are saved with **amount unknown** until you edit them. Existing pantry entries retain their amounts but show **state unknown** until you review them. A zero amount is excluded from current meal idea matching. Select **Try a sample week** to see a filled plan, or **Add a meal** to create your own. Use the arrows to change weeks. The grocery list below the plan combines ingredients for the selected week. Tick off items as you shop, or select **Print list**. Add prep tasks below the grocery list, optionally tying each task to a planned meal. Data is saved in that browser's local storage.
